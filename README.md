@@ -16,8 +16,9 @@ A browser-based tool that validates and finds postal codes for vendor master dat
 - **Data Quality Report:** quality score, field completeness, issue breakdown, confidence distribution and country-level table – with clickable charts, Excel export and print/PDF.
 - **Single HTML file:** no installation or server; vendor data is processed in the browser.
 
-![Results](screenshots/PostalValidator_3_results.png)
-![Data quality report](screenshots/PostalValidator_4_report.png)
+![Run complete](PostalValidator_2_run_complete.png)
+![Results](PostalValidator_3_results.png)
+![Data quality report](PostalValidator_4_report.png)
 
 ## Tech
 HTML, CSS, vanilla JavaScript, Web Workers, built-in Excel (.xlsx) reader/writer with no external libraries, public geocoding APIs.
