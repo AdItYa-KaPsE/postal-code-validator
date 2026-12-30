@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Postal — Global Postal Code Validator</title>
+<style>
+/* Monochrome system: Night → Snow, one accent (Ether) */
+:root{
+  --bg:#090909;--card:#101011;--card2:#141414;--border:#202022;--border2:#2c2c30;
+  --text:#d8d8d8;--strong:#ffffff;--muted:#7b7b7b;--faint:#5a5a5e;--track:#1b1b1d;
+  --primary:#7b68ff;--ether:#3619cc;--accent:#8f7fff;--accent-l:rgba(54,25,204,.16);
+  --ok:#4ade80;--ok-bg:rgba(74,222,128,.10);--warn:#f5c451;--warn-bg:rgba(245,196,81,.10);--bad:#f87171;--bad-bg:rgba(248,113,113,.10);
+  --grad:linear-gradient(135deg,#3619cc,#5b3df5);
+  --r:12px;--sh:none;--log:#060606;--cta-bg:#ffffff;--cta-fg:#090909;
+  --font:'PP Neue Montreal','Inter','Segoe UI Variable','Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+  --mono:'Geist Mono','GeistMono','Cascadia Mono',Consolas,'Courier New',monospace;
+}
+[data-theme="light"]{
+  --bg:#ffffff;--card:#ffffff;--card2:#f7f7f8;--border:#e6e6e8;--border2:#d4d4d8;
+  --text:#151d2d;--strong:#090909;--muted:#6b6b76;--faint:#9a9ba2;--track:#efeff1;
+  --primary:#3619cc;--accent:#3619cc;--accent-l:rgba(54,25,204,.07);
+  --ok:#15803d;--ok-bg:#ecfdf3;--warn:#a16207;--warn-bg:#fefce8;--bad:#dc2626;--bad-bg:#fef2f2;
+  --log:#0d0d0e;--cta-bg:#090909;--cta-fg:#ffffff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.5;font-size:14px;letter-spacing:.01em;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+.mono{font-family:var(--mono)}
+::selection{background:var(--ether);color:#fff}
+/* nav */
+.header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.header-in{max-width:1240px;margin:0 auto;padding:12px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:11px;color:var(--strong)}
+.logo{width:26px;height:26px;display:grid;place-items:center}
+.brand h1{font-size:15px;font-weight:500;letter-spacing:-.01em}
+.brand p{display:none}
+.navlinks{display:flex;gap:4px}
+.navlinks button{background:none;border:0;font:inherit;font-size:13.5px;color:var(--muted);padding:7px 12px;border-radius:999px;cursor:pointer;transition:color .2s,background .2s}
+.navlinks button:hover,.navlinks button.on{color:var(--strong);background:var(--card2)}
+@media(max-width:820px){.navlinks{display:none}}
+.hdr-right{display:flex;gap:8px;align-items:center}
+.pill{font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:6px 11px;border-radius:999px;border:1px solid var(--border);color:var(--muted);display:flex;align-items:center;gap:7px}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.theme-btn{width:34px;height:34px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:14px;cursor:pointer;transition:.2s}
+.theme-btn:hover{border-color:var(--border2);background:var(--card2)}
+.cta{background:var(--cta-bg);color:var(--cta-fg);border:0;border-radius:999px;font:inherit;font-size:13.5px;font-weight:500;padding:8px 16px;cursor:pointer;transition:opacity .2s,transform .15s}
+.cta:hover{opacity:.88}.cta:active{transform:scale(.97)}
+/* hero */
+.hero{max-width:1240px;margin:0 auto;padding:72px 28px 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:48px}}
+.eyebrow{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:999px;padding:5px 12px}
+.eyebrow b{color:var(--accent);font-weight:500}
+.hero h2{font-size:clamp(44px,6.4vw,88px);line-height:1;font-weight:400;letter-spacing:-.035em;color:var(--strong);margin:22px 0 18px}
+.hero h2 span{color:var(--muted)}
+.hero p.lead{font-size:18px;line-height:1.5;color:var(--muted);max-width:46ch}
+.hero .btns{margin-top:28px}
+.hero-fig{border:1px solid var(--border);border-radius:var(--r);background:var(--card);padding:18px;position:relative;overflow:hidden}
+.hero-fig .cap{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.05em;text-transform:uppercase}
+.hero-fig svg{width:100%;height:auto;display:block;margin:10px 0}
+.fig-dot{fill:var(--muted)}.fig-line{stroke:var(--border2);stroke-width:1;fill:none}.fig-acc{stroke:var(--accent);stroke-width:1.5;fill:none}
+.fig-dot.a{fill:var(--accent);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.steps{max-width:1240px;margin:0 auto;padding:0 28px 26px;display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--border)}
+.steps div{padding:16px 18px 0 0;font-size:13px;color:var(--muted)}
+.steps div b{display:block;font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:.06em;color:var(--faint);margin-bottom:4px}
+.steps div strong{color:var(--strong);font-weight:500}
+@media(max-width:700px){.steps{grid-template-columns:1fr}}
+/* tabs as subnav */
+.tabs{max-width:1240px;margin:0 auto;padding:0 28px;position:sticky;top:59px;z-index:20;background:var(--bg)}
+.tabs-in{display:flex;gap:22px;border-bottom:1px solid var(--border)}
+.tabs button{border:0;background:none;font:inherit;font-size:14px;color:var(--muted);padding:13px 0;cursor:pointer;position:relative;display:flex;align-items:center;gap:8px;transition:color .2s}
+.tabs button::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--strong);transform:scaleX(0);transition:transform .25s}
+.tabs button:hover{color:var(--text)}
+.tabs button.on{color:var(--strong)}.tabs button.on::after{transform:scaleX(1)}
+.tabs button:focus-visible{outline:none;color:var(--strong)}
+.tabs .cnt{font-family:var(--mono);font-size:11px;border:1px solid var(--border);border-radius:999px;padding:0 7px;color:var(--muted)}
+/* layout */
+.wrap{max-width:1240px;margin:0 auto;padding:26px 28px 80px;display:grid;gap:20px}
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:20px}@media(max-width:1020px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);min-width:0;transition:border-color .25s;animation:rise .5s ease both}
+.card:hover{border-color:var(--border2)}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.card-h{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.card-h h2{font-family:var(--mono);font-size:11.5px;font-weight:400;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.hint{font-family:var(--mono);font-size:11px;color:var(--faint)}.pad{padding:20px}
+/* drop */
+.drop{border:1px dashed var(--border2);border-radius:var(--r);background:repeating-linear-gradient(135deg,transparent 0 14px,color-mix(in srgb,var(--card2) 70%,transparent) 14px 15px);padding:34px 24px;text-align:center;cursor:pointer;position:relative;transition:.25s}
+.drop::before{content:"↑";display:grid;place-items:center;width:40px;height:40px;margin:0 auto 12px;border:1px solid var(--border2);border-radius:999px;font-size:17px;color:var(--strong);transition:.25s;background:var(--card)}
+.drop:hover,.drop.drag{border-color:var(--accent);background-color:var(--accent-l)}
+.drop:hover::before,.drop.drag::before{transform:translateY(-3px);border-color:var(--accent);color:var(--accent)}
+.drop h3{font-size:15px;font-weight:500;color:var(--strong);margin-bottom:5px}.drop p{font-size:13px;color:var(--muted);max-width:62ch;margin:0 auto}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.chips{margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);color:var(--muted);background:var(--card)}.chip b{color:var(--strong);font-weight:500}
+/* forms */
+.label{font-family:var(--mono);font-size:10.5px;font-weight:400;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:block}
+.label .req{color:var(--accent)}
+.select,.input{width:100%;height:38px;padding:0 11px;border:1px solid var(--border);border-radius:8px;background:var(--card2);font:inherit;font-size:13px;color:var(--text);outline:none;transition:.2s;color-scheme:dark}
+[data-theme="light"] .select,[data-theme="light"] .input{color-scheme:light}
+.select:hover,.input:hover{border-color:var(--border2)}
+.select:focus,.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-l)}
+textarea.input{height:auto;min-height:72px;padding:9px 11px;font-family:var(--mono);font-size:12px;resize:vertical}
+.map-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:760px){.map-grid{grid-template-columns:1fr 1fr}}
+.mi{border:1px solid var(--border);border-radius:10px;padding:10px;transition:.2s}
+.mi:focus-within{border-color:var(--border2)}
+.help{font-size:12px;color:var(--faint);margin-top:6px;line-height:1.45}
+input[type=checkbox]{accent-color:var(--ether)}
+/* buttons */
+.btn{appearance:none;border:1px solid transparent;border-radius:999px;height:38px;padding:0 18px;font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;transition:opacity .2s,background .2s,border-color .2s,transform .15s,color .2s}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-l),0 0 0 1px var(--accent)}
+.btn-p{background:var(--cta-bg);color:var(--cta-fg)}.btn-p:hover:not(:disabled){opacity:.86}
+.btn-a{background:var(--ether);color:#fff}.btn-a:hover:not(:disabled){background:#4a2ee6}
+.btn-s{background:transparent;border-color:var(--border2);color:var(--text)}.btn-s:hover:not(:disabled){border-color:var(--muted);color:var(--strong)}
+.btn-g{background:transparent;color:var(--muted);height:30px;padding:0 10px;font-size:12.5px}.btn-g:hover{color:var(--strong);background:var(--card2)}
+.btns{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+/* messages */
+.msg{border-radius:10px;padding:11px 14px;font-size:13px;line-height:1.5;display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);background:var(--card2);color:var(--text);animation:rise .3s ease both}
+.msg.info{border-left:2px solid var(--accent)}.msg.ok{border-left:2px solid var(--ok)}.msg.warn{border-left:2px solid var(--warn)}.msg.err{border-left:2px solid var(--bad)}
+.msg .x{margin-left:auto;background:none;border:0;cursor:pointer;color:var(--muted);font-size:15px}.msg .x:hover{color:var(--strong)}
+#alerts{display:grid;gap:8px}
+/* segmented */
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;font:inherit;font-size:12.5px;color:var(--muted);padding:5px 13px;border-radius:999px;cursor:pointer;transition:.2s}
+.seg button.on{background:var(--strong);color:var(--bg)}
+/* sources */
+.src-list{display:grid;gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.src{display:flex;align-items:center;gap:12px;padding:11px 13px;background:var(--card);cursor:pointer;transition:background .2s;border-bottom:1px solid var(--border)}
+.src:last-child{border-bottom:0}.src:hover{background:var(--card2)}
+.src input{appearance:none;-webkit-appearance:none;width:34px;height:20px;border-radius:999px;background:var(--border2);position:relative;cursor:pointer;flex-shrink:0;transition:.25s}
+.src input::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--muted);transition:.25s}
+.src input:checked{background:var(--ether)}.src input:checked::after{left:17px;background:#fff}
+.src input:focus-visible{box-shadow:0 0 0 3px var(--accent-l);outline:none}
+.src .nm{font-size:13.5px;font-weight:500;color:var(--strong)}.src .ds{font-size:12px;color:var(--muted)}
+.src .st{margin-left:auto;font-family:var(--mono);font-size:10.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted);white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+.st.good{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}.st.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}.st.busy{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.row2{grid-template-columns:1fr}}
+.div{height:1px;background:var(--border);margin:16px 0}
+/* progress */
+.bar{height:6px;background:var(--track);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--accent);transition:width .3s;box-shadow:0 0 12px var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin-top:14px;border:1px solid var(--border);border-radius:10px;overflow:hidden}@media(max-width:760px){.stats{grid-template-columns:repeat(3,1fr)}}
+.stat{padding:10px 12px;border-right:1px solid var(--border)}.stat:last-child{border-right:0}
+.stat .k{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}.stat .v{font-size:20px;font-family:var(--mono);color:var(--strong)}
+.log{margin-top:12px;font-size:11.5px;font-family:var(--mono);max-height:180px;overflow:auto;background:var(--log);color:#a1a1aa;border-radius:10px;padding:10px 12px;line-height:1.7;border:1px solid var(--border)}
+.log .ok{color:#4ade80}.log .bad{color:#f87171}.log .wr{color:#f5c451}.log .in{color:#a594ff}.log b{color:#fff;font-weight:500}
+/* tables */
+.tw{overflow:auto;border:1px solid var(--border);border-radius:10px;max-height:540px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{position:sticky;top:0;z-index:1;background:var(--card2);border-bottom:1px solid var(--border);text-align:left;padding:10px 12px;font-family:var(--mono);font-size:10.5px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tbody tr{transition:background .15s}tbody tr:hover td{background:var(--card2)}
+tr.clk{cursor:pointer}
+.tag{font-family:var(--mono);font-size:10.5px;padding:3px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:1px solid var(--border);letter-spacing:.02em}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.t-ok{color:var(--ok)}.t-wr{color:var(--warn)}.t-bad{color:var(--bad)}.t-n{color:var(--muted)}.t-fix{color:var(--accent)}
+.final{font-family:var(--mono);color:var(--strong)}
+.big{font-family:var(--mono);font-size:34px;color:var(--strong);letter-spacing:-.02em}
+/* how */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden}@media(max-width:900px){.how{grid-template-columns:1fr}}
+.how .box{padding:18px 20px;font-size:13px;color:var(--muted);border-right:1px solid var(--border)}.how .box:last-child{border-right:0}
+.how .box::before{display:block;font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.06em;margin-bottom:8px}
+.how .box:nth-child(1)::before{content:"01 / FORMAT"}.how .box:nth-child(2)::before{content:"02 / VERIFY"}.how .box:nth-child(3)::before{content:"03 / RESOLVE"}
+.how h4{font-size:15px;font-weight:500;color:var(--strong);margin-bottom:8px}.how ul{padding-left:16px}.how li{margin:4px 0}.how b{color:var(--text);font-weight:500}
+.foot{text-align:center;padding:26px;font-family:var(--mono);font-size:11px;color:var(--faint);border-top:1px solid var(--border);margin-top:10px}
+.hidden{display:none!important}
+/* analysis */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-bottom:18px;border:1px solid var(--border);border-radius:10px;overflow:hidden}@media(max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{padding:16px 18px;border-right:1px solid var(--border);transition:background .2s}.kpi:last-child{border-right:0}.kpi:hover{background:var(--card2)}
+.kpi .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}.kpi .v{font-size:32px;font-weight:400;letter-spacing:-.03em;color:var(--strong);margin:2px 0}.kpi .s{font-size:12px;color:var(--muted)}
+.viz{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}@media(max-width:920px){.viz{grid-template-columns:1fr}}
+.vbox{border:1px solid var(--border);border-radius:10px;padding:16px;min-width:0}.vbox h4{font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.hb{display:grid;grid-template-columns:minmax(110px,36%) 1fr 104px;gap:10px;align-items:center;font-size:12.5px;margin:2px 0;padding:5px 6px;border-radius:6px;transition:background .15s}
+.hb[data-f]{cursor:pointer}.hb[data-f]:hover{background:var(--card2)}.hb[data-f]:hover .l{color:var(--strong)}
+.hb[data-f]:focus-visible{outline:none;box-shadow:0 0 0 1px var(--accent)}
+.hb .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+.hb .t{height:8px;background:var(--track);border-radius:999px;overflow:hidden;display:flex}
+.hb .t i{display:block;height:100%;transform-origin:left;animation:grow .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.hb .n{text-align:right;font-family:var(--mono);color:var(--muted);font-size:11.5px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:10px}.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--c)}
+.donut{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.donut circle{transition:stroke-width .2s}.donut circle:hover{stroke-width:26}
+.score{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.score>div>div:first-child{font-size:28px!important;font-weight:400!important;letter-spacing:-.02em;color:var(--strong)}
+.dqt td,.dqt th{white-space:nowrap}.dqt td.n{text-align:right;font-family:var(--mono)}
+.cell-bar{display:flex;align-items:center;gap:8px}.cell-bar span{display:inline-block;height:6px;border-radius:999px;animation:grow .8s ease both;transform-origin:left}
+.hist{display:flex;align-items:flex-end;gap:10px;height:160px;padding-top:10px}
+.hist div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-family:var(--mono);font-size:11px;color:var(--muted);gap:4px}
+.hist i{display:block;width:100%;border-radius:4px 4px 0 0;transform-origin:bottom;animation:growY .8s cubic-bezier(.2,.8,.2,1) both;opacity:.9;transition:opacity .2s}.hist i:hover{opacity:1}
+@keyframes growY{from{transform:scaleY(0)}}
+.click-hint{font-family:var(--mono);font-size:11px;color:var(--accent)}
+.flt-chip{display:none;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:3px 5px 3px 11px}
+.flt-chip.on{display:inline-flex}.flt-chip button{border:0;background:var(--accent-l);color:var(--accent);width:20px;height:20px;border-radius:50%;cursor:pointer}
+.conf{display:flex;align-items:center;gap:6px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+@media print{.header,.tabs,.hero,.steps,#tabCheck,#alerts,.noprint{display:none!important}#tabReport{display:grid!important}.card{break-inside:avoid;animation:none}}
+.live{display:flex;flex-direction:column;gap:12px}
+.hv-state{color:var(--faint)}.hv-state.run{color:var(--accent)}.hv-state.done{color:var(--ok)}.hv-state.stop{color:var(--warn)}
+.hv-state.run::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:6px;animation:pulse 1.2s infinite}
+.hv-file{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hv-file b{color:var(--strong);font-weight:500}
+.hv-pct{font-size:64px;line-height:1;letter-spacing:-.04em;color:var(--strong)}.hv-pct small{font-size:24px;color:var(--muted);margin-left:2px}
+.hv-bar{height:8px}
+.hv-meta{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.hv-stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.hv-stats div{padding:10px 12px;border-right:1px solid var(--border)}.hv-stats div:last-child{border-right:0}
+.hv-stats b{display:block;font-family:var(--mono);font-size:20px;font-weight:400;color:var(--strong)}
+.hv-stats span{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}.hv-stats i{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+@media(max-width:520px){.hv-stats{grid-template-columns:1fr 1fr}}
+.hv-src{display:flex;flex-wrap:wrap;gap:6px}
+.hv-src span{font-family:var(--mono);font-size:10.5px;border:1px solid var(--border);border-radius:999px;padding:3px 9px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.hv-src span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--faint)}
+.hv-src span.good::before{background:var(--ok)}.hv-src span.bad::before{background:var(--bad)}.hv-src span.busy::before{background:var(--warn)}
+</style>
+</head>
+<body>
+<header class="header"><div class="header-in">
+  <div class="brand"><div class="logo"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="13" cy="13" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="13" cy="13" r="1.8" fill="currentColor"/></svg></div><h1>Postal</h1><p>Global postal code validator</p></div>
+  <nav class="navlinks" aria-label="Main"><button type="button" data-go="check">Check</button><button type="button" data-go="report">Report</button><button type="button" data-go="how">How it works</button></nav>
+  <div class="hdr-right"><div class="pill" id="modePill">Online verification on</div><button type="button" class="theme-btn" id="themeBtn" aria-label="Switch light/dark theme" title="Light / dark theme">☀</button><button type="button" class="cta" data-go="upload">Get started</button></div>
+</div></header>
+<section class="hero" aria-label="Introduction">
+  <div>
+    <span class="eyebrow"><b>●</b> Vendor master data · ~150 countries</span>
+    <h2>Postal codes,<br><span>verified.</span></h2>
+    <p class="lead">Every vendor address is format-checked offline, verified against worldwide sources, and resolved into one final postal code with a confidence score.</p>
+    <div class="btns"><button type="button" class="btn btn-s" data-go="report">View report →</button></div>
+  </div>
+  <section class="hero-fig live" aria-label="Live run status" aria-live="polite">
+    <div class="cap"><span>Live run</span><span id="hvState" class="hv-state">Idle</span></div>
+    <div class="hv-file" id="hvFile">No file loaded – upload an Excel or CSV to start</div>
+    <div class="hv-pct"><span id="hvPct">0</span><small>%</small></div>
+    <div class="bar hv-bar"><i id="hvBar"></i></div>
+    <div class="hv-meta"><span id="hvRows">0 / 0 rows</span><span id="hvSpeed">– rows/sec</span><span id="hvEta">ETA –</span></div>
+    <div class="hv-stats">
+      <div><b id="hvOk">0</b><span><i style="background:#4ade80"></i>Confirmed</span></div>
+      <div><b id="hvFix">0</b><span><i style="background:#7b68ff"></i>Corrected / found</span></div>
+      <div><b id="hvRev">0</b><span><i style="background:#f5c451"></i>Review</span></div>
+      <div><b id="hvNf">0</b><span><i style="background:#f87171"></i>Not found</span></div>
+    </div>
+    <div class="hv-src" id="hvSrc"></div>
+    <div class="btns"><button type="button" class="btn btn-p" id="hvMain">Upload a file</button><button type="button" class="btn btn-s hidden" id="hvDl">⬇ Download Excel</button></div>
+  </section>
+</section>
+<div class="steps"><div><b>01 / FORMAT</b><strong>Checked offline.</strong> Country patterns, leading zeros, prefixes and placeholders.</div><div><b>02 / VERIFY</b><strong>Matched worldwide.</strong> ArcGIS, Zippopotam, Open-Meteo and Nominatim.</div><div><b>03 / RESOLVE</b><strong>One final code.</strong> With status, confidence and a plain-English comment.</div></div>
+<nav class="tabs" aria-label="Sections"><div class="tabs-in" role="tablist">
+  <button type="button" role="tab" class="on" data-tab="check" aria-selected="true">Postal check</button>
+  <button type="button" role="tab" data-tab="report" aria-selected="false">Data quality report<span class="cnt hidden" id="repCnt"></span></button></div>
+</nav>
+
+<div class="wrap">
+  <div id="alerts" aria-live="polite"></div>
+  <div id="tabCheck" style="display:grid;gap:20px">
+  <div class="grid2">
+    <!-- INPUT -->
+    <div class="card">
+      <div class="card-h"><h2>1 · Vendor input</h2><div class="btns"><button type="button" id="resetBtn" class="btn btn-s" style="height:32px;font-size:12px" title="Clear everything and load another file">↺ Reset / new file</button><div class="seg" id="modeSeg" role="tablist"><button type="button" class="on" data-mode="bulk">Bulk file</button><button type="button" data-mode="single">Single vendor</button></div></div></div>
+      <div class="pad">
+        <div id="bulkPane">
+          <div id="drop" class="drop">
+            <input id="fileInput" type="file" accept=".xlsx,.xlsm,.csv,.txt" aria-label="Choose vendor file">
+            <h3>Drop Excel / CSV here or click to browse</h3>
+            <p>Needs at least <b>Postal Code</b> and <b>Country</b>. Add <b>Street</b>, <b>City</b>, Region for online verification. SAP names (LIFNR, NAME1, STRAS, ORT01, REGIO, PSTLZ, LAND1) are recognised automatically.</p>
+            <div class="chips" id="fileMeta"></div>
+          </div>
+          <div id="sheetRow" class="hidden" style="margin-top:12px"><label class="label" for="sheetSel">Sheet</label><select id="sheetSel" class="select" style="max-width:320px"></select></div>
+          <div id="mapSec" class="hidden" style="margin-top:14px">
+            <div class="div"></div>
+            <div class="btns" style="justify-content:space-between;margin-bottom:10px"><span class="label" style="margin:0">Map your columns</span><button type="button" class="btn btn-g" id="autoMapBtn">Auto-detect again</button></div>
+            <div class="map-grid">
+              <div class="mi"><label class="label">Vendor ID</label><select class="select" data-map="vendor"></select></div>
+              <div class="mi"><label class="label">Name</label><select class="select" data-map="name"></select></div>
+              <div class="mi"><label class="label">Street</label><select class="select" data-map="street"></select></div>
+              <div class="mi"><label class="label">House No. (optional)</label><select class="select" data-map="house"></select></div>
+              <div class="mi"><label class="label">City</label><select class="select" data-map="city"></select></div>
+              <div class="mi"><label class="label">Region / State (optional)</label><select class="select" data-map="region"></select></div>
+              <div class="mi"><label class="label">Postal Code <span class="req">*</span></label><select class="select" data-map="postal"></select></div>
+              <div class="mi"><label class="label">Country <span class="req">*</span></label><select class="select" data-map="country"></select></div>
+            </div>
+            <div id="mapMsg" class="help" style="margin-top:8px"></div>
+          </div>
+          <div id="prevSec" class="hidden" style="margin-top:14px"><span class="label">Preview (first 5 rows)</span><div class="tw"><table id="prevTable"></table></div></div>
+        </div>
+
+        <div id="singlePane" class="hidden">
+          <label class="label" for="svPaste">Paste one row from Excel (optional)</label>
+          <textarea id="svPaste" class="input" placeholder="Vendor ID [Tab] Name [Tab] Street [Tab] City [Tab] Region [Tab] Postal Code [Tab] Country"></textarea>
+          <div class="help">Order: Vendor ID, Name, Street, City, Region, Postal Code, Country (tab, comma, semicolon or | separated). Or type in the boxes below.</div>
+          <div class="div"></div>
+          <div class="map-grid">
+            <div class="mi"><label class="label" for="sv_vendor">Vendor ID</label><input id="sv_vendor" class="input"></div>
+            <div class="mi"><label class="label" for="sv_name">Name</label><input id="sv_name" class="input"></div>
+            <div class="mi"><label class="label" for="sv_street">Street + house no.</label><input id="sv_street" class="input"></div>
+            <div class="mi"><label class="label" for="sv_city">City</label><input id="sv_city" class="input"></div>
+            <div class="mi"><label class="label" for="sv_region">Region / State</label><input id="sv_region" class="input"></div>
+            <div class="mi"><label class="label" for="sv_postal">Postal Code</label><input id="sv_postal" class="input"></div>
+            <div class="mi"><label class="label" for="sv_country">Country <span class="req">*</span></label><input id="sv_country" class="input" placeholder="IN, DE, United States…"></div>
+            <div class="mi" style="display:flex;align-items:flex-end"><button type="button" id="svRun" class="btn btn-p" style="width:100%" disabled>Check postal code</button></div>
+          </div>
+          <div class="btns" style="margin-top:10px"><button type="button" id="svClear" class="btn btn-s">Clear</button><button type="button" id="svExample" class="btn btn-g">Load example</button></div>
+          <div id="svOut" class="hidden" style="margin-top:16px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS + RUN -->
+    <div style="display:grid;gap:20px;align-content:start;min-width:0">
+      <div class="card">
+        <div class="card-h"><h2>2 · Verification settings</h2><button type="button" class="btn btn-s" id="testBtn" style="height:32px;font-size:12px">Test connections</button></div>
+        <div class="pad">
+          <label class="label" for="runMode">Mode</label>
+          <select id="runMode" class="select">
+            <option value="online">Format check + online verification (recommended)</option>
+            <option value="offline">Format check only (works without internet)</option>
+          </select>
+          <div id="srcBox" style="margin-top:12px">
+            <span class="label">Worldwide sources (no API key needed)</span>
+            <div class="src-list">
+              <label class="src"><input type="checkbox" data-src="arcgis" checked><div><div class="nm">ArcGIS World Geocoder</div><div class="ds">Esri global address search · weight 35</div></div><span class="st" id="st-arcgis">not tested</span></label>
+              <label class="src"><input type="checkbox" data-src="nominatim" checked><div><div class="nm">OpenStreetMap Nominatim</div><div class="ds">Global, max 1 request/sec (sets the speed) · weight 30</div></div><span class="st" id="st-nominatim">not tested</span></label>
+              <label class="src"><input type="checkbox" data-src="openmeteo" checked><div><div class="nm">Open-Meteo Geocoding</div><div class="ds">Worldwide GeoNames data: postal codes listed for each city · no key · weight 25</div></div><span class="st" id="st-openmeteo">not tested</span></label>
+              <label class="src"><input type="checkbox" data-src="zippo" checked><div><div class="nm">Zippopotam.us</div><div class="ds">Checks the code exists &amp; belongs to the city (~60 countries) · weight 30</div></div><span class="st" id="st-zippo">not tested</span></label>
+            </div>
+            <div class="row2" style="margin-top:12px">
+              <div><label class="label" for="email">Your email for Nominatim (optional)</label><input id="email" class="input" type="email" placeholder="name@company.com"><div class="help">Nominatim asks bulk users to identify themselves.</div></div>
+              <div><label class="label" for="timeout">Timeout per request</label><select id="timeout" class="select"><option value="8000">8 seconds</option><option value="12000" selected>12 seconds</option><option value="20000">20 seconds</option></select><div class="help">Failed requests are retried automatically.</div></div>
+            </div>
+            <div class="row2" style="margin-top:12px">
+              <div><label class="label" for="speed">Speed</label><select id="speed" class="select"><option value="fast" selected>Fast – stop as soon as the answer is clear</option><option value="thorough">Thorough – ask every source for every row</option></select><div class="help">Fast asks ArcGIS, Zippopotam and Open-Meteo first, and Nominatim (1 request/sec) only when the answer is still unclear.</div></div>
+              <div><label class="label" for="conc">Rows in parallel</label><select id="conc" class="select"><option value="6">6</option><option value="10" selected>10</option><option value="16">16</option><option value="24">24</option></select><div class="help">Each website still keeps to its own speed limit. Repeated addresses are checked once.</div></div>
+            </div>
+            <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12.5px"><input type="checkbox" id="usPlus4" checked> For US vendors, add ZIP+4 when a source provides it</label>
+          </div>
+          <div class="div"></div>
+          <span class="label">When the run finishes</span>
+          <label style="display:flex;gap:8px;align-items:center;font-size:12.5px"><input type="checkbox" id="autoDl" checked> Download the Excel file automatically (to your Downloads folder)</label>
+          <label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:12.5px"><input type="checkbox" id="notify" checked> Show a desktop notification (if your browser allows it)</label>
+          <div class="help">Runs in the background: you can switch to other tabs or apps. Keep this tab open and the laptop awake.</div>
+        </div>
+      </div>
+
+      <div class="card" id="runCard">
+        <div class="card-h"><h2>3 · Process &amp; export</h2><span class="hint" id="etaHint"></span></div>
+        <div class="pad">
+          <div class="btns">
+            <button type="button" id="runBtn" class="btn btn-p" disabled>▶ Check all rows</button>
+            <button type="button" id="stopBtn" class="btn btn-s hidden">■ Stop</button>
+            <button type="button" id="sampleBtn" class="btn btn-g">Download sample file</button>
+          </div>
+          <div id="progBox" class="hidden" style="margin-top:14px">
+            <div class="btns" style="justify-content:space-between;margin-bottom:6px"><span id="progLbl" style="font-size:12px;font-weight:700">Starting…</span><span id="progPct" class="mono" style="font-size:12px;font-weight:700">0%</span></div>
+            <div class="bar"><i id="bar"></i></div>
+            <div class="stats">
+              <div class="stat"><div class="k">Total</div><div class="v" id="sTotal">0</div></div>
+              <div class="stat"><div class="k">Confirmed</div><div class="v" id="sOk" style="color:var(--ok)">0</div></div>
+              <div class="stat"><div class="k">Corrected / found</div><div class="v" id="sFix" style="color:var(--accent)">0</div></div>
+              <div class="stat"><div class="k">Review</div><div class="v" id="sRev" style="color:var(--warn)">0</div></div>
+              <div class="stat"><div class="k">Not found</div><div class="v" id="sNf" style="color:var(--bad)">0</div></div>
+              <div class="stat"><div class="k">Source errors</div><div class="v" id="sErr" style="color:var(--bad)">0</div></div>
+            </div>
+            <div class="log" id="log" aria-live="off"></div>
+          </div>
+          <div id="dlBox" class="hidden" style="margin-top:14px">
+            <div class="msg ok" id="doneMsg"></div>
+            <div class="btns" style="margin-top:10px">
+              <button type="button" id="dlXlsx" class="btn btn-a">⬇ Download Excel (recommended)</button>
+              <button type="button" id="dlCsv" class="btn btn-s">⬇ CSV</button>
+              <button type="button" id="resetBtn2" class="btn btn-g">↺ Reset &amp; load another file</button>
+            </div>
+            <div class="help">Output = your original columns + <b>Final Postal Code</b>, <b>Status</b>, <b>Comment</b>. Excel keeps leading zeros (e.g. 07001); a CSV opened directly in Excel may drop them.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="resCard">
+    <div class="card-h"><h2>Results</h2>
+      <div class="btns"><label for="filter" class="hint">Show</label>
+        <select id="filter" class="select" style="height:32px;width:auto;font-size:12px">
+          <option value="all">All rows</option><option value="review">Review needed</option><option value="change">Change needed</option>
+          <option value="notfound">Not found / cannot check</option><option value="errors">Rows with website errors</option><option value="dup">Same address as another vendor</option>
+        </select><span class="flt-chip" id="fltChip"><span id="fltTxt"></span><button type="button" id="fltClear" aria-label="Clear chart filter">×</button></span><span class="hint" id="resCount"></span></div>
+    </div>
+    <div class="pad"><div class="tw"><table id="resTable"></table></div><div class="help">Table shows up to 500 rows; the download contains all rows.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h" id="howCard"><h2>How it decides</h2><span class="hint">Format first → online evidence → final value</span></div>
+    <div class="pad how">
+      <div class="box"><h4>Step 1 · Format check (offline)</h4><ul>
+        <li>Country name/code is standardised to ISO (e.g. "Deutschland" → DE).</li>
+        <li>Postal code is checked against that country's pattern.</li>
+        <li>Safe fixes: spacing/case (sw1a1aa → SW1A 1AA), country prefix (D-80331 → 80331), leading zeros lost in Excel (7001 → 07001), ".0" endings.</li>
+        <li>Placeholders like 00000, N/A, TBD count as missing.</li>
+        <li>Countries without postal codes (e.g. AE, HK, QA) are flagged as not applicable.</li></ul></div>
+      <div class="box"><h4>Step 2 · Online verification</h4><ul>
+        <li>The address is searched <b>without</b> the postal code so sources give an independent answer.</li>
+        <li>ArcGIS and Nominatim return the code for the street address; Zippopotam and Open-Meteo check the code belongs to the city.</li>
+        <li>Street-level matches count fully, city-level half, and results in a different city half again.</li>
+        <li><b>Fast mode</b> stops as soon as two sources agree; vendors with the same address share one lookup.</li>
+        <li>Every error is caught: blocked site, timeout, rate limit (auto retry), access denied, bad data. A site failing 3× is switched off for the run.</li></ul></div>
+      <div class="box"><h4>Step 3 · Final value &amp; confidence</h4><ul>
+        <li><b>Confirmed</b>: sources agree with your code.</li>
+        <li><b>Corrected</b>: strong evidence for a code in a <b>different postal area</b>, so it's replaced.</li>
+        <li><b>Special codes protected</b>: if the street code is in the <b>same area</b> (e.g. 52058 vs 52062, Brazil CEPs ending 9xx, French CEDEX), the original is kept as Review – it may be a PO Box or large-customer code.</li>
+        <li><b>Possible mismatch</b>: weak or split evidence, so your code is kept and flagged.</li>
+        <li><b>Found</b>: a blank or invalid code is filled from sources.</li>
+        <li><b>Same address</b> for 2+ vendors: each row is still decided on its own postal code; the Comment names the other rows (possible duplicate vendor) and Status becomes Review if their final codes differ.</li>
+        <li>Comment starts with a confidence score (High ≥80, Medium 55–79, Low &lt;55) and lists any website errors.</li></ul></div>
+    </div>
+  </div>
+  </div>
+  <div id="tabReport" class="hidden" style="display:grid;gap:20px">
+    <div class="card" id="repEmpty"><div class="pad"><div class="msg info"><div>ℹ️</div><div>No results yet. Load a file and run the check on the <b>Postal Check</b> tab – the Data Quality Report appears here automatically.</div></div></div></div>
+    <div id="repBody" class="hidden" style="display:grid;gap:20px">
+      <div class="card"><div class="card-h"><h2>Data quality summary</h2><div class="btns noprint"><button type="button" class="btn btn-s" id="repXlsx" style="height:32px;font-size:12px">⬇ Download report (Excel)</button><button type="button" class="btn btn-s" id="repPrint" style="height:32px;font-size:12px">🖨 Print / Save as PDF</button></div></div>
+        <div class="pad"><div id="repScore"></div><div class="kpis" id="repKpis" style="margin-top:16px"></div></div></div>
+      <div class="viz">
+        <div class="card"><div class="card-h"><h2>Field completeness</h2><span class="hint">% of rows filled</span></div><div class="pad" id="repComplete"></div></div>
+        <div class="card"><div class="card-h"><h2>Issues found in the original data</h2><span class="click-hint">👆 click a bar to see rows</span></div><div class="pad" id="repIssues"></div></div>
+        <div class="card"><div class="card-h"><h2>Original postal code quality</h2><span class="hint">before the tool's changes</span></div><div class="pad" id="repOrig"></div></div>
+        <div class="card"><div class="card-h"><h2>Confidence distribution</h2><span class="hint">rows per score band</span></div><div class="pad" id="repHist"></div></div>
+      </div>
+      <div class="card"><div class="card-h"><h2>Data quality by country</h2><span class="click-hint">👆 click a country to see its rows</span></div><div class="pad"><div class="tw"><table class="dqt" id="repCountry"></table></div></div></div>
+  <div class="card" id="vizCard">
+    <div class="card-h"><h2>Check results</h2><span class="hint" id="vizHint"></span></div>
+    <div class="pad"><div class="kpis" id="kpis"></div><div class="viz" id="viz"></div></div>
+  </div>
+
+    </div>
+  </div>
+  <div class="foot">Single HTML file · runs in your browser · no installation · your file is not uploaded; only address search text is sent to the selected websites · Always review "Review needed" rows before updating master data.</div>
+</div>
+<script id="coreSrc">
+/* ===================== CORE: countries, formats, sources, decision ===================== */
+const COUNTRY_DATA = `AD|AND|Andorra
+AE|ARE|United Arab Emirates|UAE|Emirates
+AF|AFG|Afghanistan
+AG|ATG|Antigua and Barbuda
+AI|AIA|Anguilla
+AL|ALB|Albania
+AM|ARM|Armenia
+AO|AGO|Angola
+AR|ARG|Argentina
+AS|ASM|American Samoa
+AT|AUT|Austria|Osterreich
+AU|AUS|Australia
+AW|ABW|Aruba
+AX|ALA|Aland Islands
+AZ|AZE|Azerbaijan
+BA|BIH|Bosnia and Herzegovina|Bosnia
+BB|BRB|Barbados
+BD|BGD|Bangladesh
+BE|BEL|Belgium|Belgique|Belgie
+BF|BFA|Burkina Faso
+BG|BGR|Bulgaria
+BH|BHR|Bahrain
+BI|BDI|Burundi
+BJ|BEN|Benin
+BM|BMU|Bermuda
+BN|BRN|Brunei|Brunei Darussalam
+BO|BOL|Bolivia
+BR|BRA|Brazil|Brasil
+BS|BHS|Bahamas|The Bahamas
+BT|BTN|Bhutan
+BW|BWA|Botswana
+BY|BLR|Belarus
+BZ|BLZ|Belize
+CA|CAN|Canada
+CD|COD|Democratic Republic of the Congo|DR Congo|Congo DR|Congo Kinshasa
+CF|CAF|Central African Republic
+CG|COG|Congo|Republic of the Congo|Congo Brazzaville
+CH|CHE|Switzerland|Schweiz|Suisse|Svizzera
+CI|CIV|Cote d'Ivoire|Ivory Coast
+CK|COK|Cook Islands
+CL|CHL|Chile
+CM|CMR|Cameroon
+CN|CHN|China|PRC|People's Republic of China
+CO|COL|Colombia
+CR|CRI|Costa Rica
+CU|CUB|Cuba
+CV|CPV|Cape Verde|Cabo Verde
+CW|CUW|Curacao
+CY|CYP|Cyprus
+CZ|CZE|Czech Republic|Czechia
+DE|DEU|Germany|Deutschland
+DJ|DJI|Djibouti
+DK|DNK|Denmark|Danmark
+DM|DMA|Dominica
+DO|DOM|Dominican Republic
+DZ|DZA|Algeria
+EC|ECU|Ecuador
+EE|EST|Estonia
+EG|EGY|Egypt
+ER|ERI|Eritrea
+ES|ESP|Spain|Espana
+ET|ETH|Ethiopia
+FI|FIN|Finland|Suomi
+FJ|FJI|Fiji
+FK|FLK|Falkland Islands
+FM|FSM|Micronesia
+FO|FRO|Faroe Islands
+FR|FRA|France
+GA|GAB|Gabon
+GB|GBR|United Kingdom|UK|U.K.|Great Britain|Britain|England|Scotland|Wales|Northern Ireland
+GD|GRD|Grenada
+GE|GEO|Georgia
+GF|GUF|French Guiana
+GG|GGY|Guernsey
+GH|GHA|Ghana
+GI|GIB|Gibraltar
+GL|GRL|Greenland
+GM|GMB|Gambia|The Gambia
+GN|GIN|Guinea
+GP|GLP|Guadeloupe
+GQ|GNQ|Equatorial Guinea
+GR|GRC|Greece|Hellas
+GT|GTM|Guatemala
+GU|GUM|Guam
+GW|GNB|Guinea-Bissau
+GY|GUY|Guyana
+HK|HKG|Hong Kong|Hong Kong SAR
+HN|HND|Honduras
+HR|HRV|Croatia|Hrvatska
+HT|HTI|Haiti
+HU|HUN|Hungary|Magyarorszag
+ID|IDN|Indonesia
+IE|IRL|Ireland|Republic of Ireland|Eire
+IL|ISR|Israel
+IM|IMN|Isle of Man
+IN|IND|India|Bharat
+IQ|IRQ|Iraq
+IR|IRN|Iran
+IS|ISL|Iceland
+IT|ITA|Italy|Italia
+JE|JEY|Jersey
+JM|JAM|Jamaica
+JO|JOR|Jordan
+JP|JPN|Japan
+KE|KEN|Kenya
+KG|KGZ|Kyrgyzstan
+KH|KHM|Cambodia
+KI|KIR|Kiribati
+KM|COM|Comoros
+KN|KNA|Saint Kitts and Nevis
+KP|PRK|North Korea
+KR|KOR|South Korea|Korea|Republic of Korea|Korea Republic
+KW|KWT|Kuwait
+KY|CYM|Cayman Islands
+KZ|KAZ|Kazakhstan
+LA|LAO|Laos|Lao PDR
+LB|LBN|Lebanon
+LC|LCA|Saint Lucia
+LI|LIE|Liechtenstein
+LK|LKA|Sri Lanka
+LR|LBR|Liberia
+LS|LSO|Lesotho
+LT|LTU|Lithuania
+LU|LUX|Luxembourg
+LV|LVA|Latvia
+LY|LBY|Libya
+MA|MAR|Morocco
+MC|MCO|Monaco
+MD|MDA|Moldova
+ME|MNE|Montenegro
+MG|MDG|Madagascar
+MH|MHL|Marshall Islands
+MK|MKD|North Macedonia|Macedonia
+ML|MLI|Mali
+MM|MMR|Myanmar|Burma
+MN|MNG|Mongolia
+MO|MAC|Macao|Macau
+MP|MNP|Northern Mariana Islands
+MQ|MTQ|Martinique
+MR|MRT|Mauritania
+MT|MLT|Malta
+MU|MUS|Mauritius
+MV|MDV|Maldives
+MW|MWI|Malawi
+MX|MEX|Mexico
+MY|MYS|Malaysia
+MZ|MOZ|Mozambique
+NA|NAM|Namibia
+NC|NCL|New Caledonia
+NE|NER|Niger
+NG|NGA|Nigeria
+NI|NIC|Nicaragua
+NL|NLD|Netherlands|The Netherlands|Holland|Nederland
+NO|NOR|Norway|Norge
+NP|NPL|Nepal
+NR|NRU|Nauru
+NU|NIU|Niue
+NZ|NZL|New Zealand
+OM|OMN|Oman
+PA|PAN|Panama
+PE|PER|Peru
+PF|PYF|French Polynesia
+PG|PNG|Papua New Guinea
+PH|PHL|Philippines
+PK|PAK|Pakistan
+PL|POL|Poland|Polska
+PM|SPM|Saint Pierre and Miquelon
+PR|PRI|Puerto Rico
+PS|PSE|Palestine
+PT|PRT|Portugal
+PW|PLW|Palau
+PY|PRY|Paraguay
+QA|QAT|Qatar
+RE|REU|Reunion
+RO|ROU|Romania
+RS|SRB|Serbia
+RU|RUS|Russia|Russian Federation
+RW|RWA|Rwanda
+SA|SAU|Saudi Arabia|KSA
+SB|SLB|Solomon Islands
+SC|SYC|Seychelles
+SD|SDN|Sudan
+SE|SWE|Sweden|Sverige
+SG|SGP|Singapore
+SI|SVN|Slovenia
+SK|SVK|Slovakia|Slovak Republic
+SL|SLE|Sierra Leone
+SM|SMR|San Marino
+SN|SEN|Senegal
+SO|SOM|Somalia
+SR|SUR|Suriname
+SS|SSD|South Sudan
+ST|STP|Sao Tome and Principe
+SV|SLV|El Salvador
+SX|SXM|Sint Maarten
+SY|SYR|Syria
+SZ|SWZ|Eswatini|Swaziland
+TC|TCA|Turks and Caicos Islands
+TD|TCD|Chad
+TG|TGO|Togo
+TH|THA|Thailand
+TJ|TJK|Tajikistan
+TL|TLS|Timor-Leste|East Timor
+TM|TKM|Turkmenistan
+TN|TUN|Tunisia
+TO|TON|Tonga
+TR|TUR|Turkey|Turkiye
+TT|TTO|Trinidad and Tobago
+TV|TUV|Tuvalu
+TW|TWN|Taiwan
+TZ|TZA|Tanzania
+UA|UKR|Ukraine
+UG|UGA|Uganda
+US|USA|United States|United States of America|America|U.S.|U.S.A.
+UY|URY|Uruguay
+UZ|UZB|Uzbekistan
+VA|VAT|Vatican|Vatican City|Holy See
+VC|VCT|Saint Vincent and the Grenadines
+VE|VEN|Venezuela
+VG|VGB|British Virgin Islands
+VI|VIR|US Virgin Islands|U.S. Virgin Islands
+VN|VNM|Vietnam|Viet Nam
+VU|VUT|Vanuatu
+WS|WSM|Samoa
+XK|XKX|Kosovo
+YE|YEM|Yemen
+YT|MYT|Mayotte
+ZA|ZAF|South Africa
+ZM|ZMB|Zambia
+ZW|ZWE|Zimbabwe`;
+
+const SPECIAL_LETTERS = { 'ł': 'l', 'Ł': 'L', 'ø': 'o', 'Ø': 'O', 'æ': 'ae', 'Æ': 'AE', 'œ': 'oe', 'Œ': 'OE', 'ß': 'ss', 'đ': 'd', 'Đ': 'D', 'ð': 'd', 'Ð': 'D', 'þ': 'th', 'Þ': 'TH', 'ı': 'i', 'ħ': 'h', 'Ħ': 'H', 'ŧ': 't' };
+const stripAccents = s => String(s ?? '').replace(/[łŁøØæÆœŒßđĐðÐþÞıħĦŧ]/g, c => SPECIAL_LETTERS[c]).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const ckey = s => stripAccents(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+const COUNTRY = {}; const COUNTRY_LOOKUP = {};
+COUNTRY_DATA.split('\n').forEach(line => {
+  const [iso2, iso3, name, ...alts] = line.split('|');
+  COUNTRY[iso2] = { iso2, iso3, name };
+  COUNTRY_LOOKUP[iso2] = iso2; COUNTRY_LOOKUP[iso3] = COUNTRY_LOOKUP[iso3] || iso2;
+  [name, ...alts].forEach(n => { const k = ckey(n); if (k && !COUNTRY_LOOKUP[k]) COUNTRY_LOOKUP[k] = iso2; });
+});
+function normalizeCountry(v) {
+  const raw = String(v ?? '').trim();
+  if (!raw) return null;
+  const k = ckey(raw);
+  const iso = COUNTRY_LOOKUP[k];
+  return iso ? COUNTRY[iso] : null;
+}
+
+/* Countries that do not use postal codes (value normally blank) */
+const NO_POSTAL = new Set('AE AG AO AW BF BI BJ BO BS BW BZ CD CF CG CI CK CM DJ DM ER FJ GA GD GH GM GQ GY HK KI KM KN KP LY ML MO MR MW NR NU QA RW SB SC SL SR ST SY TD TG TK TL TO TV UG VU YE ZW'.split(' '));
+
+/* Format rules: re tests the compact value (A-Z0-9 only, country prefix removed); fmt builds the standard written form */
+const sp = (i, s) => c => c.slice(0, i) + s + c.slice(i);
+const spEnd = (k, s) => c => c.slice(0, c.length - k) + s + c.slice(c.length - k);
+const id = c => c;
+const R = (re, ex, fmt = id, alt = null) => ({ re, ex, fmt, alt });
+const US_RULE = R(/^\d{5}(\d{4})?$/, '12345 or 12345-6789', c => c.length === 9 ? sp(5, '-')(c) : c);
+const GB_FMT = spEnd(3, ' ');
+const RULES = {
+  AD: R(/^\d{3}$/, 'AD500', c => 'AD' + c), AF: R(/^\d{4}$/, '1001'), AL: R(/^\d{4}$/, '1001'), AM: R(/^\d{4}$/, '0010'),
+  AR: R(/^([A-HJ-NP-Z]\d{4}[A-Z]{3}|\d{4})$/, 'C1425ABC or 1425'), AS: US_RULE, AT: R(/^[1-9]\d{3}$/, '1010'),
+  AU: R(/^\d{4}$/, '2000'), AZ: R(/^\d{4}$/, '1000 (or AZ 1000)', id, c => ['AZ ' + c, 'AZ' + c, 'AZ-' + c]),
+  BA: R(/^\d{5}$/, '71000'), BB: R(/^BB\d{5}$/, 'BB11000'), BD: R(/^\d{4}$/, '1000'), BE: R(/^[1-9]\d{3}$/, '1000'),
+  BG: R(/^[1-9]\d{3}$/, '1000'), BH: R(/^\d{3,4}$/, '317'), BM: R(/^[A-Z]{2}(\d{2}|[A-Z]{2})$/, 'HM 12', sp(2, ' ')),
+  BN: R(/^[A-Z]{2}\d{4}$/, 'BS8811'), BR: R(/^\d{8}$/, '01310-100', sp(5, '-')), BT: R(/^\d{5}$/, '11001'),
+  BY: R(/^\d{6}$/, '220050'), CA: R(/^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z]\d[ABCEGHJ-NPRSTV-Z]\d$/, 'K1A 0B1', sp(3, ' ')),
+  CH: R(/^[1-9]\d{3}$/, '8001'), CL: R(/^\d{7}$/, '8320000'), CN: R(/^\d{6}$/, '100000'), CO: R(/^\d{6}$/, '110111'),
+  CR: R(/^\d{5}$/, '10101'), CU: R(/^\d{5}$/, '10400'), CV: R(/^\d{4}$/, '7600'), CY: R(/^\d{4}$/, '1010'),
+  CZ: R(/^[1-7]\d{4}$/, '110 00', sp(3, ' ')), DE: R(/^(0[1-9]|[1-9]\d)\d{3}$/, '10115'), DK: R(/^\d{4}$/, '1050'),
+  DO: R(/^\d{5}$/, '10101'), DZ: R(/^\d{5}$/, '16000'), EC: R(/^\d{6}$/, '170150'), EE: R(/^\d{5}$/, '10111'),
+  EG: R(/^\d{5}$/, '11511'), ES: R(/^(0[1-9]|[1-4]\d|5[0-2])\d{3}$/, '28001'), ET: R(/^\d{4}$/, '1000'),
+  FI: R(/^\d{5}$/, '00100'), FM: US_RULE, FO: R(/^\d{3}$/, '100'), FR: R(/^\d{5}$/, '75001'),
+  GB: R(/^([A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}|GIR0AA)$/, 'SW1A 1AA', GB_FMT), GE: R(/^\d{4}$/, '0100'),
+  GF: R(/^973\d{2}$/, '97300'), GG: R(/^GY\d[\dA-Z]?\d[A-Z]{2}$/, 'GY1 1AA', GB_FMT), GI: R(/^GX111AA$/, 'GX11 1AA', GB_FMT),
+  GL: R(/^39\d{2}$/, '3900'), GP: R(/^971\d{2}$/, '97100'), GR: R(/^\d{5}$/, '105 57', sp(3, ' ')), GT: R(/^\d{5}$/, '01001'),
+  GU: US_RULE, HN: R(/^(\d{5}|[A-Z]{2}\d{4})$/, '11101'), HR: R(/^[1-5]\d{4}$/, '10000'), HT: R(/^\d{4}$/, '6110'),
+  HU: R(/^[1-9]\d{3}$/, '1051'), ID: R(/^[1-9]\d{4}$/, '10110'),
+  IE: R(/^([AC-FHKNPRTV-Y]\d{2}|D6W)[0-9AC-FHKNPRTV-Y]{4}$/, 'D02 X285', sp(3, ' ')), IL: R(/^\d{7}$/, '6100000'),
+  IM: R(/^IM\d[\dA-Z]?\d[A-Z]{2}$/, 'IM1 1AA', GB_FMT), IN: R(/^[1-9]\d{5}$/, '400001'), IQ: R(/^\d{5}$/, '10001'),
+  IR: R(/^\d{10}$/, '11369-14513', sp(5, '-')), IS: R(/^\d{3}$/, '101'), IT: R(/^\d{5}$/, '00118'),
+  JE: R(/^JE\d[\dA-Z]?\d[A-Z]{2}$/, 'JE2 3AB', GB_FMT), JO: R(/^\d{5}$/, '11118'), JP: R(/^\d{7}$/, '100-0001', sp(3, '-')),
+  KE: R(/^\d{5}$/, '00100'), KG: R(/^\d{6}$/, '720001'), KH: R(/^\d{5,6}$/, '120101'), KR: R(/^\d{5}$/, '03187'),
+  KW: R(/^\d{5}$/, '13001'), KY: R(/^KY\d{5}$/, 'KY1-1100', c => c.slice(0, 3) + '-' + c.slice(3)),
+  KZ: R(/^(\d{6}|[A-Z]\d{2}[A-Z]\d[A-Z]\d)$/, '050000'), LA: R(/^\d{5}$/, '01000'),
+  LB: R(/^\d{4}(\d{4})?$/, '1107 2810', c => c.length === 8 ? sp(4, ' ')(c) : c), LI: R(/^94(8[5-9]|9[0-8])$/, '9490'),
+  LK: R(/^\d{5}$/, '00100'), LR: R(/^\d{4}$/, '1000'), LS: R(/^\d{3}$/, '100'),
+  LT: R(/^\d{5}$/, '01100 (or LT-01100)', id, c => ['LT-' + c, 'LT ' + c]), LU: R(/^\d{4}$/, '1009 (or L-1009)', id, c => ['L-' + c]),
+  LV: R(/^\d{4}$/, '1050 (or LV-1050)', id, c => ['LV-' + c, 'LV ' + c]), MA: R(/^\d{5}$/, '20000'), MC: R(/^980\d{2}$/, '98000'),
+  MD: R(/^\d{4}$/, '2001 (or MD-2001)', id, c => ['MD-' + c, 'MD ' + c]), ME: R(/^8\d{4}$/, '81000'), MG: R(/^\d{3}$/, '101'),
+  MH: US_RULE, MK: R(/^\d{4}$/, '1000'), MM: R(/^\d{5}$/, '11181'), MN: R(/^\d{5,6}$/, '14200'), MP: US_RULE,
+  MQ: R(/^972\d{2}$/, '97200'), MT: R(/^[A-Z]{3}\d{2,4}$/, 'VLT 1117', sp(3, ' ')), MU: R(/^\d{5}$/, '11302'),
+  MV: R(/^\d{5}$/, '20026'), MX: R(/^\d{5}$/, '06000'), MY: R(/^\d{5}$/, '50050'), MZ: R(/^\d{4}$/, '1100'),
+  NC: R(/^988\d{2}$/, '98800'), NE: R(/^\d{4}$/, '8001'), NG: R(/^\d{6}$/, '100001'), NI: R(/^\d{5}$/, '11001'),
+  NL: R(/^[1-9]\d{3}[A-Z]{2}$/, '1012 AB', sp(4, ' ')), NO: R(/^\d{4}$/, '0150'), NP: R(/^\d{5}$/, '44600'),
+  NZ: R(/^\d{4}$/, '6011'), OM: R(/^\d{3}$/, '100'), PA: R(/^\d{4}$/, '0801'), PE: R(/^\d{5}$/, '15001'),
+  PF: R(/^987\d{2}$/, '98714'), PG: R(/^\d{3}$/, '111'), PH: R(/^\d{4}$/, '1000'), PK: R(/^\d{5}$/, '44000'),
+  PL: R(/^\d{5}$/, '00-950', sp(2, '-')), PM: R(/^97500$/, '97500'), PR: US_RULE, PT: R(/^[1-9]\d{6}$/, '1000-001', sp(4, '-')),
+  PW: US_RULE, PY: R(/^(\d{4}|\d{6})$/, '001001'), RE: R(/^974\d{2}$/, '97400'), RO: R(/^\d{6}$/, '010011'),
+  RS: R(/^\d{5}$/, '11000'), RU: R(/^\d{6}$/, '101000'), SA: R(/^\d{5}(\d{4})?$/, '12345 or 12345-6789', c => c.length === 9 ? sp(5, '-')(c) : c),
+  SD: R(/^\d{5}$/, '11111'), SE: R(/^[1-9]\d{4}$/, '111 22', sp(3, ' ')), SG: R(/^\d{6}$/, '018956'),
+  SI: R(/^\d{4}$/, '1000 (or SI-1000)', id, c => ['SI-' + c]), SK: R(/^[089]\d{4}$/, '811 01', sp(3, ' ')),
+  SM: R(/^4789\d$/, '47890'), SN: R(/^\d{5}$/, '10200'), SZ: R(/^[HLMS]\d{3}$/, 'H100'), TC: R(/^TKCA1ZZ$/, 'TKCA 1ZZ', sp(4, ' ')),
+  TH: R(/^[1-9]\d{4}$/, '10110'), TJ: R(/^\d{6}$/, '734000'), TM: R(/^\d{6}$/, '744000'), TN: R(/^\d{4}$/, '1000'),
+  TR: R(/^(0[1-9]|[1-7]\d|8[01])\d{3}$/, '34000'), TT: R(/^\d{6}$/, '100101'), TW: R(/^\d{3}(\d{2,3})?$/, '100 or 10001'), TZ: R(/^\d{5}$/, '11101'),
+  UA: R(/^\d{5}$/, '01001'), US: US_RULE, UY: R(/^\d{5}$/, '11000'), UZ: R(/^\d{6}$/, '100000'), VA: R(/^00120$/, '00120'),
+  VC: R(/^VC\d{4}$/, 'VC0100'), VE: R(/^\d{4}[A-Z]?$/, '1010'), VG: R(/^VG11[1-6]0$/, 'VG1110'), VI: US_RULE,
+  VN: R(/^\d{5,6}$/, '10000'), XK: R(/^\d{5}$/, '10000'), YT: R(/^976\d{2}$/, '97600'), ZA: R(/^\d{4}$/, '0001'), ZM: R(/^\d{5}$/, '10101')
+};
+const PREFIXES = { DE: ['DE', 'D'], FR: ['FR', 'F'], AT: ['AT', 'A'], IT: ['IT', 'I'], BE: ['BE', 'B'], LU: ['LU', 'L'], CH: ['CH'],
+  SE: ['SE', 'S'], FI: ['FIN', 'FI', 'SF'], NO: ['NO', 'N'], DK: ['DK'], HU: ['HU', 'H'], PT: ['PT', 'P'], ES: ['ES', 'E'],
+  LI: ['FL', 'LI'], CZ: ['CZ', 'CS'], AD: ['AD'] };
+const compact = s => stripAccents(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+const PLACEHOLDER = /^(0+|9+|NA|N\/A|NONE|NIL|NULL|TBD|TBA|UNKNOWN|X+|-+|\.+|\?+)$/i;
+
+/** Step 1 – format check. Returns {status, value, note, expected} */
+function checkFormat(cc, rawIn) {
+  let raw = String(rawIn ?? '').trim();
+  const pre = [];
+  if (/^\d+\.0+$/.test(raw)) { raw = raw.replace(/\.0+$/, ''); pre.push('Excel decimal ".0" removed'); }
+  const rule = cc ? RULES[cc] : null;
+  const expected = rule ? rule.ex : '';
+  if (!cc) return { status: 'NO_COUNTRY', value: raw, note: 'Country missing or not recognised – format cannot be checked', expected };
+  if (NO_POSTAL.has(cc)) {
+    if (!raw) return { status: 'NOT_USED', value: '', note: `${COUNTRY[cc].name} does not use postal codes – blank is correct`, expected: 'blank' };
+    return { status: 'NOT_USED', value: raw, note: `${COUNTRY[cc].name} does not use postal codes, but a value is present (may be a PO Box or area code)`, expected: 'blank' };
+  }
+  if (!raw) return { status: 'MISSING', value: '', note: 'Postal code is blank', expected };
+  if (PLACEHOLDER.test(raw.replace(/\s/g, ''))) return { status: 'MISSING', value: '', note: `"${raw}" looks like a placeholder, not a real postal code`, expected };
+  if (!rule) return { status: 'NO_RULE', value: raw, note: `No format rule stored for ${COUNTRY[cc].name} – value kept as-is`, expected: '' };
+  const notes = [...pre];
+  let c = compact(raw);
+  let ok = rule.re.test(c);
+  if (!ok) {
+    for (const p of (PREFIXES[cc] || [cc])) {
+      if (c.startsWith(p) && rule.re.test(c.slice(p.length))) { c = c.slice(p.length); ok = true; notes.push(`country prefix "${p}" removed`); break; }
+    }
+  }
+  if (!ok && /^\d+$/.test(c)) {                                       // leading zeros lost in Excel
+    for (let pad = 1; pad <= 2 && !ok; pad++) {
+      const t = '0'.repeat(pad) + c;
+      if (rule.re.test(t)) { c = t; ok = true; notes.push(`${pad} leading zero${pad > 1 ? 's' : ''} restored, lost in Excel`); }
+    }
+  }
+  if (!ok) {
+    const len = c.length;
+    return { status: 'INVALID', value: raw, note: `Does not match ${COUNTRY[cc].name} format (expected e.g. ${expected}; got ${len} character${len === 1 ? '' : 's'})`, expected };
+  }
+  const std = rule.fmt(c);
+  const alts = rule.alt ? rule.alt(c) : [];
+  const rawU = raw.toUpperCase().replace(/\s+/g, ' ');
+  if (!pre.length && (raw === std || alts.includes(raw))) return { status: 'VALID', value: raw, note: 'Format is correct', expected, key: c };
+  if (rawU === std || alts.includes(rawU)) notes.push('letters changed to upper case');
+  else if (raw !== std && !alts.includes(raw) && notes.length === pre.length) notes.push(`spacing/punctuation standardised to "${std}"`);
+  return { status: 'FIXED', value: std, note: 'Format corrected: ' + notes.join('; '), expected, key: c };
+}
+/** Format a candidate returned by a website into the country's standard. Returns null if it doesn't fit. */
+function standardise(cc, v) {
+  const f = checkFormat(cc, v);
+  if (f.status === 'VALID' || f.status === 'FIXED') return { value: f.value, key: f.key };
+  if (f.status === 'NO_RULE') return { value: f.value, key: compact(f.value) };
+  return null;
+}
+const sameKey = (cc, a, b) => {
+  if (!a || !b) return false;
+  if (a === b) return true;
+  if ((cc === 'US' || RULES[cc] === US_RULE || cc === 'SA') && a.slice(0, 5) === b.slice(0, 5)) return true;
+  return false;
+};
+
+/** A valid code that differs from the street code may be a PO Box / large-customer / CEDEX code rather than an error. */
+function specialCodeHint(cc, a, b) {
+  if (!a || !b) return '';
+  if (cc === 'BR' && /^\d{5}9\d{2}$/.test(a)) return 'Brazilian CEPs ending 9xx are "large user" codes for organisations';
+  if (cc === 'FR' && !/0$/.test(a) && a.slice(0, 2) === b.slice(0, 2)) return 'it may be a CEDEX code for the organisation';
+  const digits = /^\d+$/.test(a) && /^\d+$/.test(b);
+  if (digits ? (a.length === b.length && a.slice(0, 2) === b.slice(0, 2)) : a.slice(0, 3) === b.slice(0, 3)) return 'it may be a PO Box or large-customer code for the organisation';
+  return '';
+}
+
+/* ---------- text matching ---------- */
+const nameKey = s => stripAccents(s).toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').replace(/\b(CITY|DISTRICT|MUNICIPALITY|GEMEINDE|STADT|CEDEX\s*\d*)\b/g, ' ').replace(/\s+/g, ' ').trim();
+function lev(a, b) {
+  if (a === b) return 0; const m = a.length, n = b.length; if (!m || !n) return m || n;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+function cityMatches(input, ...names) {
+  const a = nameKey(input); if (!a) return null;
+  let any = false;
+  for (const n of names.flat()) {
+    const b = nameKey(n); if (!b) continue; any = true;
+    if (a === b) return true;
+    if ((a.length >= 4 && b.includes(a)) || (b.length >= 4 && a.includes(b))) return true;
+    if (Math.max(a.length, b.length) >= 4 && 1 - lev(a, b) / Math.max(a.length, b.length) >= 0.8) return true;
+  }
+  return any ? false : null;
+}
+const isPOBox = s => /\b(P\.?\s*O\.?\s*BOX|POST\s*BOX|POSTFACH|APARTADO|CAIXA\s*POSTAL|BOITE\s*POSTALE|B\.?P\.?\s*\d|CASILLA|POSTBUS|POSTBOKS|BOX\s+\d)/i.test(stripAccents(s || ''));
+const usefulRegion = r => /[A-Za-z]{2,}/.test(r || '') ? String(r).trim() : '';
+
+/* ===================== NETWORK LAYER with full error handling ===================== */
+const SOURCES = {
+  arcgis:    { name: 'ArcGIS World Geocoder', short: 'ArcGIS', interval: 120, weight: 35 },
+  nominatim: { name: 'OpenStreetMap Nominatim', short: 'Nominatim', interval: 1100, weight: 30 },
+  openmeteo: { name: 'Open-Meteo Geocoding (GeoNames)', short: 'Open-Meteo', interval: 110, weight: 25 },
+  zippo:     { name: 'Zippopotam.us', short: 'Zippopotam', interval: 100, weight: 30 }
+};
+const ZIPPO_CC = new Set('AD AR AS AT AU BD BE BG BR CA CH CZ DE DK DO ES FI FO FR GB GF GG GL GP GT GU GY HR HU IM IN IT JE JP LI LK LT LU MC MD MH MK MP MQ MX MY NL NO NZ PH PK PL PM PR PT RE RU SE SI SJ SK SM TH TR US VA VI YT ZA'.split(' '));
+const ERR = {
+  BLOCKED:     'Website could not be reached (no internet, company firewall/proxy, or the browser blocked the request)',
+  TIMEOUT:     'No reply in time (timeout)',
+  RATE_LIMIT:  'Too many requests – website asked us to slow down (HTTP 429)',
+  DENIED:      'Access refused by the website (HTTP 401/403 or usage policy)',
+  SERVER:      'Website error (HTTP 5xx)',
+  BAD_REQUEST: 'Website rejected the request (HTTP 4xx)',
+  BAD_DATA:    'Website replied with unreadable data',
+  DISABLED:    'Skipped – website paused after repeated failures',
+  STOPPED:     'Stopped by user'
+};
+const ERR_SHORT = { BLOCKED: 'not reachable (internet/firewall)', TIMEOUT: 'timed out', RATE_LIMIT: 'too many requests (429)', DENIED: 'access refused', SERVER: 'website error (5xx)', BAD_REQUEST: 'request rejected', BAD_DATA: 'unreadable reply', DISABLED: 'skipped – switched off after repeated failures', STOPPED: 'stopped' };
+class SourceError extends Error { constructor(type, detail) { super(ERR[type] + (detail ? ` – ${detail}` : '')); this.type = type; } }
+
+const COOLDOWN_MS = 120000;
+function createNet(opts = {}) {
+  const fetchFn = opts.fetch || ((...a) => fetch(...a));
+  const sleep = opts.sleep || (ms => new Promise(r => setTimeout(r, ms)));
+  const now = opts.now || (() => Date.now());
+  const timeoutMs = opts.timeoutMs || 12000;
+  const maxRetries = opts.maxRetries ?? 2;
+  const health = {}; const next = {}; const cache = new Map();
+  Object.keys(SOURCES).forEach(k => { health[k] = { ok: 0, fail: 0, consecutive: 0, disabled: false, reason: '', lastError: '' }; next[k] = 0; });
+  let stopped = false;
+  async function throttle(src) {
+    const t = now(); const wait = Math.max(0, next[src] - t);
+    next[src] = Math.max(t, next[src]) + SOURCES[src].interval;
+    if (wait) await sleep(wait);
+  }
+  function noteFail(src, type) {
+    const h = health[src]; h.fail++; h.consecutive++; h.lastError = ERR[type];
+    if (type === 'DENIED' || ((type === 'BLOCKED' || type === 'TIMEOUT' || type === 'RATE_LIMIT' || type === 'SERVER') && h.consecutive >= 3)) {
+      if (!h.disabled) {
+        h.pauses = (h.pauses || 0) + 1; h.disabled = true; h.reason = ERR[type];
+        h.until = h.pauses >= 4 ? Infinity : now() + COOLDOWN_MS * h.pauses;     // 2, 4, 6 min… then off for the run
+        opts.onDisable && opts.onDisable(src, ERR[type], h.until === Infinity ? 0 : Math.round(COOLDOWN_MS * h.pauses / 60000));
+      }
+    }
+  }
+  async function getJSON(src, url, extraHeaders) {
+    if (stopped) throw new SourceError('STOPPED');
+    const h = health[src];
+    if (h.disabled) {
+      if (now() < h.until) throw new SourceError('DISABLED', h.reason);
+      h.disabled = false; h.consecutive = 2;           // trial request: one more failure pauses it again
+      opts.onEnable && opts.onEnable(src);
+    }
+    if (cache.has(url)) return cache.get(url);            // same address/code already asked (also while still in flight)
+    const p = fetchOnce(src, url, extraHeaders); cache.set(url, p);
+    try { return await p; } catch (e) { cache.delete(url); throw e; }
+  }
+  async function fetchOnce(src, url, extraHeaders) {
+    let lastType = 'BLOCKED', lastDetail = '';
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      if (stopped) throw new SourceError('STOPPED');
+      await throttle(src);
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = setTimeout(() => ctrl && ctrl.abort(), timeoutMs);
+      let res;
+      try {
+        res = await fetchFn(url, { signal: ctrl ? ctrl.signal : undefined, headers: Object.assign({ Accept: 'application/json' }, extraHeaders || {}) });
+      } catch (e) {
+        clearTimeout(timer);
+        lastType = (e && e.name === 'AbortError') ? 'TIMEOUT' : 'BLOCKED'; lastDetail = e && e.message ? e.message : '';
+        if (attempt < 1 && lastType === 'TIMEOUT') { await sleep(1000); continue; }
+        if (attempt < 1 && lastType === 'BLOCKED') { await sleep(800); continue; }
+        break;
+      }
+      clearTimeout(timer);
+      if (res.status === 404) { const out = { status: 404, data: null }; health[src].ok++; health[src].consecutive = 0; return out; }
+      if (res.status === 429 || res.status >= 500) {
+        lastType = res.status === 429 ? 'RATE_LIMIT' : 'SERVER'; lastDetail = 'HTTP ' + res.status;
+        if (attempt < maxRetries) { const ra = parseFloat(res.headers && res.headers.get ? res.headers.get('Retry-After') : ''); await sleep(isFinite(ra) && ra > 0 ? Math.min(ra, 30) * 1000 : 2000 * Math.pow(2, attempt)); continue; }
+        break;
+      }
+      if (res.status === 401 || res.status === 403) { lastType = 'DENIED'; lastDetail = 'HTTP ' + res.status; break; }
+      if (!res.ok) { lastType = 'BAD_REQUEST'; lastDetail = 'HTTP ' + res.status; break; }
+      let data;
+      try { data = await res.json(); } catch (e) { lastType = 'BAD_DATA'; lastDetail = 'not valid JSON'; break; }
+      if (data && data.error && typeof data.error === 'object') {   // ArcGIS-style error inside a 200 reply
+        const code = data.error.code; lastDetail = `${code || ''} ${data.error.message || ''}`.trim();
+        lastType = (code === 498 || code === 499 || code === 403) ? 'DENIED' : (code >= 500 ? 'SERVER' : 'BAD_REQUEST');
+        if (lastType === 'SERVER' && attempt < maxRetries) { await sleep(2000 * (attempt + 1)); continue; }
+        break;
+      }
+      const out = { status: 200, data }; health[src].ok++; health[src].consecutive = 0; return out;
+    }
+    noteFail(src, lastType);
+    throw new SourceError(lastType, lastDetail);
+  }
+  return { getJSON, health, stop() { stopped = true; }, reset() { stopped = false; } };
+}
+
+/* ---------- Source adapters: each returns {cands:[{code,key,address,city,level,cityOk}], info} ---------- */
+async function srcArcGIS(net, q, cc) {
+  const u = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?SingleLine=${encodeURIComponent(q)}&countryCode=${cc}&f=json&maxLocations=3&outFields=Postal,PostalExt,City,Region,Addr_type,Country`;
+  const { data } = await net.getJSON('arcgis', u);
+  return (data && data.candidates || []).filter(c => (c.score || 0) >= 85).map(c => {
+    const a = c.attributes || {}; const t = a.Addr_type || '';
+    const level = /PointAddress|StreetAddress|Subaddress|StreetAddressExt/.test(t) ? 'address' : (/StreetName|StreetInt|POI/.test(t) ? 'street' : 'area');
+    const code = a.Postal ? (a.PostalExt && /^\d{4}$/.test(a.PostalExt) && (cc === 'US' || RULES[cc] === US_RULE) ? `${a.Postal}-${a.PostalExt}` : a.Postal) : '';
+    return { code, address: c.address || '', city: [a.City, a.Region], level };
+  });
+}
+async function srcNominatim(net, row, cc, email) {
+  const p = new URLSearchParams({ format: 'jsonv2', addressdetails: '1', limit: '3', countrycodes: cc.toLowerCase() });
+  if (row.street && !isPOBox(row.street)) p.set('street', row.street);
+  if (row.city) p.set('city', row.city);
+  const rg = usefulRegion(row.region); if (rg) p.set('state', rg);
+  if (email) p.set('email', email);
+  const { data } = await net.getJSON('nominatim', 'https://nominatim.openstreetmap.org/search?' + p.toString());
+  return (Array.isArray(data) ? data : []).map(d => {
+    const ad = d.address || {};
+    const level = ad.house_number ? 'address' : (ad.road ? 'street' : 'area');
+    return { code: String(ad.postcode || '').split(/[;,]/)[0].trim(), address: d.display_name || '', city: [ad.city, ad.town, ad.village, ad.municipality, ad.suburb, ad.city_district, ad.county], level };
+  });
+}
+/** Open-Meteo (GeoNames data, worldwide): which postal codes belong to this city, and which places use this code? */
+async function srcOpenMeteo(net, cc, city, code) {
+  const base = 'https://geocoding-api.open-meteo.com/v1/search?language=en&format=json&countryCode=' + cc;
+  const names = r => [r.name, r.admin4, r.admin3, r.admin2, r.admin1];
+  let cityCodes = [], cityFound = false;
+  if (city) {
+    const { data } = await net.getJSON('openmeteo', `${base}&count=10&name=${encodeURIComponent(String(city).split(',')[0].trim())}`);
+    const hits = ((data && data.results) || []).filter(r => cityMatches(city, [r.name]) === true);
+    cityFound = hits.length > 0;
+    cityCodes = [...new Set(hits.flatMap(r => r.postcodes || []))];
+  }
+  let codePlaces = null;
+  if (code && !cityCodes.some(p => compact(p) === compact(code))) {
+    const { data } = await net.getJSON('openmeteo', `${base}&count=10&name=${encodeURIComponent(code)}`);
+    const res = (data && data.results) || [];
+    codePlaces = res.map(r => r.name).filter(Boolean);
+    if (city && res.some(r => cityMatches(city, names(r)) === true)) codePlaces.match = true;
+  }
+  return { cityFound, cityCodes, codePlaces };
+}
+/** Zippopotam: does this postal code exist, and which places use it? */
+async function srcZippo(net, cc, value, key) {
+  const tries = [...new Set([value, key, value.split(/[ -]/)[0], (cc === 'NL' ? key.slice(0, 4) : null), (cc === 'CA' ? key.slice(0, 3) : null)].filter(Boolean))].slice(0, 3);
+  for (const t of tries) {
+    const r = await net.getJSON('zippo', `https://api.zippopotam.us/${cc.toLowerCase()}/${encodeURIComponent(t)}`);
+    if (r.status === 200 && r.data && r.data.places && r.data.places.length) {
+      return { found: true, partial: t !== value && t !== key, places: r.data.places.map(p => p['place name']).filter(Boolean), states: r.data.places.map(p => p.state).filter(Boolean) };
+    }
+  }
+  return { found: false };
+}
+
+/* ===================== DECISION ENGINE ===================== */
+const LEVEL_MULT = { address: 1, street: 0.8, area: 0.5 };
+const STATUS = { CONFIRMED: 'Confirmed', FIXED: 'Format fixed', CORRECTED: 'Corrected', FOUND: 'Found', REVIEW: 'Review', UNVERIFIED: 'Not verified', NOTFOUND: 'Not found', NA: 'Not applicable', NOCOUNTRY: 'Cannot check', ERROR: 'Error' };
+function errorResult(row, e) {
+  return { status: STATUS.ERROR, final: String(row.postal ?? '').trim(), comment: 'Row could not be processed: ' + (e && e.message ? e.message : e), confidence: 0, level: 'None', review: 'Yes', change: 'No', countryIso: '', formatCheck: '', agreeing: '', errors: String(e && e.message || e) };
+}
+async function processVendor(row, net, cfg = {}) {
+  const country = normalizeCountry(row.country);
+  const cc = country ? country.iso2 : null;
+  const fmt = checkFormat(cc, row.postal);
+  const origRaw = String(row.postal ?? '').trim();
+  const out = { countryIso: cc || '', formatCheck: fmt.status, final: '', status: '', confidence: 0, level: '', review: 'Yes', change: 'No', agreeing: '', errors: '', comment: '' };
+  const errs = []; const notes = []; let main = '';
+  const finish = () => {
+    out.confidence = Math.max(0, Math.min(100, Math.round(out.confidence)));
+    out.level = out.status === STATUS.NA && !out.final ? 'High' : out.confidence >= 80 ? 'High' : out.confidence >= 55 ? 'Medium' : out.confidence > 0 ? 'Low' : 'None';
+    out.change = (out.final || '') !== origRaw ? 'Yes' : 'No';
+    out.errors = errs.join('; ');
+    const head = out.level === 'None' ? '' : `Confidence ${out.confidence} (${out.level}).`;
+    out.comment = [head, ...notes, main, errs.length ? `Errors – ${out.errors}.` : ''].filter(Boolean).join(' ');
+    return out;
+  };
+  // ---- Step 1: format ----
+  if (fmt.status === 'NO_COUNTRY') {
+    out.final = origRaw; out.status = STATUS.NOCOUNTRY;
+    main = row.country ? `Country "${row.country}" not recognised – use an ISO code (IN, DE, US) or the English name.` : 'Country is blank – format cannot be checked.';
+    return finish();
+  }
+  if (fmt.status === 'NOT_USED') {
+    out.final = fmt.value; out.status = fmt.value ? STATUS.REVIEW : STATUS.NA; out.confidence = fmt.value ? 50 : 95; out.review = fmt.value ? 'Yes' : 'No';
+    main = fmt.note + '.'; return finish();
+  }
+  const fmtOk = fmt.status === 'VALID' || fmt.status === 'FIXED' || fmt.status === 'NO_RULE';
+  const origKey = fmtOk ? (fmt.key || compact(fmt.value)) : null;
+  const origVal = fmtOk ? fmt.value : '';
+  const formatPts = (fmt.status === 'VALID' || fmt.status === 'FIXED') ? 30 : fmt.status === 'NO_RULE' ? 15 : 0;
+  if (fmt.status === 'FIXED') notes.push(`Format corrected "${origRaw}" → "${fmt.value}" (${fmt.note.replace('Format corrected: ', '')}).`);
+  else if (fmt.status === 'INVALID') notes.push(`Original "${origRaw}" is not a valid ${country.name} postal code (expected e.g. ${fmt.expected}).`);
+  else if (fmt.status === 'MISSING') notes.push(fmt.note + '.');
+  else if (fmt.status === 'NO_RULE') notes.push(`No format rule for ${country.name}; value kept as-is.`);
+
+  const textCands = [];
+  if (!fmtOk && row.city) {
+    for (const tok of String(row.city).split(/[\s,;/]+/)) { const s = standardise(cc, tok); if (s && /\d/.test(tok)) { textCands.push({ src: 'cityText', code: s.value, key: s.key, w: 25, level: 'area' }); break; } }
+  }
+  if (!cfg.online) {
+    if (fmtOk) { out.final = origVal; out.status = STATUS.UNVERIFIED; out.confidence = formatPts + 5; out.review = 'Not verified'; main = cfg.offlineReason || 'Format OK; not checked online (format-only mode).'; }
+    else if (textCands.length) { out.final = textCands[0].code; out.status = STATUS.FOUND; out.confidence = 35; main = `Postal code ${textCands[0].code} taken from the City field – not verified online.`; }
+    else { out.final = ''; out.status = STATUS.NOTFOUND; main = cfg.offlineReason || 'Not searched online (format-only mode).'; }
+    return finish();
+  }
+
+  // ---- Step 2: online, staged (stops as soon as the answer is clear) ----
+  const street = [row.house, row.street].filter(Boolean).join(' ').trim();
+  const poBox = isPOBox(street);
+  if (poBox) notes.push('Street is a PO Box – searched at city level (PO Box codes can differ).');
+  const q = [poBox ? '' : street, row.city, usefulRegion(row.region), country.name].filter(Boolean).join(', ');
+  const canGeocode = !!(row.city || (street && !poBox));
+  const en = cfg.sources || { arcgis: true, nominatim: true, openmeteo: true, zippo: true };
+  const skipped = []; const cands = [...textCands]; let zipOrig = null; let zipConflict = false; let zipNote = ''; let anyOk = false; const tried = [];
+  const addGeo = (src, list) => {
+    anyOk = true;
+    (list || []).forEach(c => {
+      const s = c.code ? standardise(cc, c.code) : null; if (!s) return;
+      let w = SOURCES[src].weight * ((!street || poBox) ? 0.5 : (LEVEL_MULT[c.level] || 0.5));
+      if (row.city && cityMatches(row.city, c.city) === false) w *= 0.5;
+      cands.push({ src, code: s.value, key: s.key, w, address: c.address });
+    });
+  };
+  const call = async (src) => {
+    if (!en[src]) return;
+    if (src === 'zippo' && !(origKey && ZIPPO_CC.has(cc))) return;
+    if (src === 'openmeteo' && !row.city && !origKey) return;
+    if (src !== 'zippo' && src !== 'openmeteo' && !canGeocode) return;
+    tried.push(src);
+    try {
+      if (src === 'arcgis') addGeo(src, await srcArcGIS(net, q, cc));
+      else if (src === 'openmeteo') {
+        const om = await srcOpenMeteo(net, cc, row.city, origVal); anyOk = true;
+        const inCity = origKey && om.cityCodes.some(p => { const s2 = standardise(cc, p); return s2 && sameKey(cc, s2.key, origKey); });
+        if (inCity || (om.codePlaces && om.codePlaces.match)) cands.push({ src, code: origVal, key: origKey, w: 25, address: `${origVal} listed for ${row.city}` });
+        else if (origKey && om.cityFound && om.cityCodes.length && om.codePlaces && om.codePlaces.length) notes.push(`Open-Meteo lists ${origVal} for ${om.codePlaces.slice(0, 3).join(', ')}, not "${row.city}".`);
+        if (!origKey && om.cityCodes.length === 1) { const s2 = standardise(cc, om.cityCodes[0]); if (s2) cands.push({ src, code: s2.value, key: s2.key, w: 20, address: `only postal code listed for ${row.city}` }); }
+        else if (!origKey && om.cityCodes.length > 1 && om.cityCodes.length <= 8) notes.push(`Open-Meteo lists ${om.cityCodes.length} codes for ${row.city}: ${om.cityCodes.slice(0, 8).join(', ')}.`);
+      }
+      else if (src === 'nominatim') addGeo(src, await srcNominatim(net, { street: poBox ? '' : street, city: row.city, region: row.region }, cc, cfg.email));
+      else {
+        zipOrig = await srcZippo(net, cc, origVal, origKey); anyOk = true;
+        if (zipOrig.found) {
+          const cm = row.city ? cityMatches(row.city, zipOrig.places, zipOrig.states) : null;
+          if (cm === true) cands.push({ src, code: origVal, key: origKey, w: zipOrig.partial ? 20 : 30, address: zipOrig.places.slice(0, 3).join(', ') });
+          else if (cm === false) { zipConflict = true; zipNote = zipOrig.places.slice(0, 3).join(', '); }
+          else cands.push({ src, code: origVal, key: origKey, w: 10, address: zipOrig.places.slice(0, 2).join(', ') });
+        }
+      }
+    } catch (e) { if (e.type === 'DISABLED') skipped.push(SOURCES[src].short); else if (e.type !== 'STOPPED') errs.push(`${SOURCES[src].short} ${ERR_SHORT[e.type] || e.message}`); }
+  };
+  const evaluate = () => {
+    const groups = [];
+    for (const c of cands) {
+      let g = groups.find(g => sameKey(cc, g.key, c.key));
+      if (!g) { g = { key: c.key, code: c.code, w: 0, srcs: new Map(), best: c }; groups.push(g); }
+      if (c.code.length > g.code.length) { g.code = c.code; g.key = c.key; }
+      const prev = g.srcs.get(c.src) || 0;
+      if (c.w > prev) { g.w += c.w - prev; g.srcs.set(c.src, c.w); if (c.w >= (g.best.w || 0)) g.best = c; }
+    }
+    const og = origKey ? groups.find(g => sameKey(cc, g.key, origKey)) : null;
+    const others = groups.filter(g => g !== og).sort((a, b) => b.w - a.w);
+    const ow = og ? og.w : 0, top = others[0], tw = top ? top.w : 0;
+    const clear = (og && ow >= 55 && tw < 15 && !zipConflict) || (top && tw >= 55 && top.srcs.size >= 2 && ow === 0 && (!others[1] || others[1].w < 15));
+    const arcOk = og && (og.srcs.get('arcgis') || 0) >= 28 && !others.length && !zipConflict;   // ArcGIS confirms at street/address level, nothing disagrees
+    return { groups, og, ow, others, top, tw, clear: clear || (cfg.speed !== 'thorough' && arcOk) };
+  };
+  const stages = cfg.speed === 'thorough' ? [['arcgis', 'zippo', 'openmeteo', 'nominatim']] : [['arcgis', 'zippo', 'openmeteo'], ['nominatim']];
+  let ev = evaluate();
+  for (const st of stages) { await Promise.all(st.map(call)); ev = evaluate(); if (ev.clear) break; }
+  if (!canGeocode) notes.push('No street/city given, so the address could not be searched.');
+
+  // ---- Step 3: decide ----
+  const { groups, og, ow, others, top, tw } = ev;
+  const nm = k => k === 'cityText' ? 'City field' : SOURCES[k].short;
+  const srcList = g => [...g.srcs.keys()].map(nm).join(' + ');
+  const failedAll = tried.length > 0 && !anyOk;
+  if (origKey && og && ow >= tw) {
+    out.final = origVal; out.status = fmt.status === 'FIXED' ? STATUS.FIXED : STATUS.CONFIRMED;
+    if (cfg.usPlus4 !== false && (RULES[cc] === US_RULE || cc === 'SA') && og.code.length > origVal.length && og.code.startsWith(origVal)) { out.final = og.code; notes.push(`ZIP+4 ${og.code} added from ArcGIS.`); }
+    out.confidence = formatPts + ow - 0.5 * tw + (og.srcs.size >= 2 ? 5 : 0); out.agreeing = srcList(og);
+    main = (out.confidence - (og.srcs.size >= 2 ? 5 : 0) < 55 && og.srcs.size < 2 ? `Only ${out.agreeing} agrees – low confidence.` : `Confirmed by ${out.agreeing}.`) + (top ? ` Another code was also seen: ${top.code} (${srcList(top)}).` : '');
+    out.review = out.confidence >= 55 ? 'No' : 'Yes';
+    if (out.confidence < 55) out.status = STATUS.REVIEW;
+  } else if (origKey && top) {
+    const special = specialCodeHint(cc, origKey, top.key);
+    if (tw >= 45 && tw - ow >= 20 && special) {
+      out.final = origVal; out.status = STATUS.REVIEW; out.confidence = 50; out.agreeing = og ? srcList(og) : '';
+      main = `Street-level code is ${top.code} (${srcList(top)}), but ${origVal} is in the same postal area – ${special}. Original kept: use ${top.code} only if ${origVal} is not the organisation's official postal code.`;
+    } else if (tw >= 45 && tw - ow >= 20) {
+      out.final = top.code; out.status = STATUS.CORRECTED; out.confidence = 10 + tw + (top.srcs.size >= 2 ? 10 : 0) - 0.5 * ow; out.agreeing = srcList(top);
+      main = `Address points to ${top.code} (${out.agreeing}), not ${origVal}; replaced.`;
+    } else {
+      out.final = origVal; out.status = STATUS.REVIEW; out.confidence = formatPts + ow - 0.5 * tw; out.agreeing = og ? srcList(og) : '';
+      main = `Weak or conflicting evidence: ${top.code} suggested by ${srcList(top)}${og ? `, ${origVal} by ${srcList(og)}` : ''}. Original kept – please check.`;
+    }
+    out.review = 'Yes';
+  } else if (origKey) {
+    out.final = origVal; out.status = STATUS.UNVERIFIED; out.confidence = formatPts + 5; out.review = 'Not verified';
+    main = failedAll ? 'Online check failed (see errors); format is OK.' : 'Format OK, but no website returned a postal code for this address.' + (skipped.length ? ` (${skipped.join(', ')} temporarily unavailable – re-run this row later.)` : '');
+  } else if (top) {
+    out.final = top.code; out.status = fmt.status === 'MISSING' ? STATUS.FOUND : STATUS.CORRECTED;
+    out.confidence = 10 + tw + (top.srcs.size >= 2 ? 10 : 0); out.agreeing = srcList(top);
+    main = `Postal code ${top.code} found by ${out.agreeing}.` + (others[1] ? ` Another possible code: ${others[1].code} (${srcList(others[1])}).` : '');
+    out.review = out.confidence >= 80 && !others[1] ? 'No' : 'Yes';
+  } else {
+    out.final = ''; out.status = STATUS.NOTFOUND; out.review = 'Yes';
+    main = failedAll ? 'Online check failed (see errors) – no postal code found.' : 'No website returned a postal code for this address.' + (skipped.length ? ` (${skipped.join(', ')} temporarily unavailable – re-run this row later.)` : '');
+  }
+  if (zipNote && out.status === STATUS.CORRECTED) notes.push(`Zippopotam lists ${origVal} for ${zipNote}, not "${row.city}".`);
+  else if (zipNote && out.status !== STATUS.CONFIRMED && out.status !== STATUS.FIXED) notes.push(`Zippopotam lists ${origVal} under ${zipNote} (may be a district/locality of ${row.city}).`);
+  if (out.final && cc && RULES[cc] && !standardise(cc, out.final)) { out.final = ''; out.status = STATUS.NOTFOUND; out.confidence = 0; }
+  if (out.confidence < 55 && out.review === 'No') out.review = 'Yes';
+  return finish();
+}
+
+/** Process many rows with N rows in flight at once (websites are still rate-limited individually). */
+async function runPool(items, net, cfg, concurrency, onRow, isStopped) {
+  let next = 0;
+  const worker = async () => {
+    while (!isStopped()) {
+      const i = next++; if (i >= items.length) return;
+      let res; try { res = await processVendor(items[i], net, cfg); } catch (e) { res = errorResult(items[i], e); }
+      onRow(i, res);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, concurrency) }, worker));
+}
+const addressKey = v => { const cc = normalizeCountry(v.country); const st = nameKey([v.house, v.street].filter(Boolean).join(' ')); return st ? [cc ? cc.iso2 : ckey(v.country), st, nameKey(v.city)].join('|') : ''; };
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { normalizeCountry, checkFormat, standardise, processVendor, runPool, createNet, cityMatches, addressKey, RULES, NO_POSTAL, COUNTRY, SOURCES, ERR, STATUS, isPOBox };
+
+</script>
+<script>
+/* ===================== Built-in Excel reader/writer (no internet libraries needed) ===================== */
+const XL = (() => {
+  const dec = new TextDecoder('utf-8');
+  const xmlDecode = s => s.replace(/_x([0-9A-Fa-f]{4})_/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+  const xmlEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+
+  async function inflateRaw(bytes) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot open .xlsx files (DecompressionStream missing). Please use Microsoft Edge/Chrome, or save the file as CSV.');
+    const ds = new DecompressionStream('deflate-raw');
+    const stream = new Blob([bytes]).stream().pipeThrough(ds);
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  async function unzip(buf) {
+    const u8 = new Uint8Array(buf); const dv = new DataView(buf);
+    if (u8.length < 22 || dv.getUint32(0, true) !== 0x04034b50) throw new Error('Not a valid .xlsx file (it may be corrupted, password-protected, or an old .xls renamed to .xlsx).');
+    let eocd = -1;
+    for (let i = u8.length - 22; i >= Math.max(0, u8.length - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error('The .xlsx file is damaged (zip directory not found).');
+    const n = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
+    const files = {};
+    for (let i = 0; i < n; i++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('The .xlsx file is damaged (bad directory entry).');
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+      const nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+      const name = dec.decode(u8.subarray(p + 46, p + 46 + nlen));
+      files[name] = { method, csize, off };
+      p += 46 + nlen + elen + clen;
+    }
+    return {
+      names: Object.keys(files),
+      async read(name) {
+        const f = files[name]; if (!f) return null;
+        const l = f.off; const start = l + 30 + dv.getUint16(l + 26, true) + dv.getUint16(l + 28, true);
+        const data = u8.subarray(start, start + f.csize);
+        if (f.method === 0) return dec.decode(data);
+        if (f.method === 8) return dec.decode(await inflateRaw(data));
+        throw new Error('Unsupported compression inside the .xlsx file.');
+      }
+    };
+  }
+  const colIdx = ref => { const m = /^([A-Z]+)/.exec(ref || ''); if (!m) return -1; let n = 0; for (const ch of m[1]) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+  const textOf = xml => { let s = ''; xml.replace(/<rPh\b[\s\S]*?<\/rPh>/g, '').replace(/<t\b[^>]*>([\s\S]*?)<\/t>/g, (_, t) => { s += xmlDecode(t); }); return s; };
+
+  async function openWorkbook(buf) {
+    if (!(buf instanceof ArrayBuffer)) buf = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+    const z = await unzip(buf);
+    if (z.names.some(n => /EncryptedPackage/i.test(n))) throw new Error('The workbook is password-protected. Remove the password and try again.');
+    const wb = await z.read('xl/workbook.xml');
+    if (!wb) throw new Error('This zip file is not an Excel workbook.');
+    const rels = (await z.read('xl/_rels/workbook.xml.rels')) || '';
+    const relMap = {}; rels.replace(/<Relationship\b([^>]*)\/?>/g, (_, a) => { const id = /Id="([^"]+)"/.exec(a), t = /Target="([^"]+)"/.exec(a); if (id && t) relMap[id[1]] = t[1]; });
+    const sheets = [];
+    wb.replace(/<sheet\b([^>]*)\/?>/g, (_, a) => {
+      const nm = /name="([^"]*)"/.exec(a), rid = /r:id="([^"]+)"/.exec(a) || /\bid="([^"]+)"/.exec(a);
+      let t = rid && relMap[rid[1]] ? relMap[rid[1]] : null;
+      if (t) t = t.startsWith('/') ? t.slice(1) : 'xl/' + t.replace(/^\.\//, '');
+      sheets.push({ name: nm ? xmlDecode(nm[1]) : 'Sheet' + (sheets.length + 1), path: t });
+    });
+    if (!sheets.length) sheets.push({ name: 'Sheet1', path: 'xl/worksheets/sheet1.xml' });
+    const ssXml = (await z.read('xl/sharedStrings.xml')) || '';
+    const shared = []; ssXml.replace(/<si\b[^>]*>([\s\S]*?)<\/si>/g, (_, x) => { shared.push(textOf(x)); });
+    return {
+      sheetNames: sheets.map(s => s.name),
+      async readSheet(i) {
+        const sh = sheets[i]; const xml = sh.path ? await z.read(sh.path) : null;
+        if (!xml) throw new Error(`Sheet "${sh.name}" could not be read (it may be a chart sheet).`);
+        const rows = [];
+        xml.replace(/<row\b[^>]*?(?:\/>|>([\s\S]*?)<\/row>)/g, (_, body) => {
+          const row = []; let seq = 0;
+          (body || '').replace(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g, (__, attrs, inner) => {
+            const r = /\br="([A-Z]+\d+)"/.exec(attrs); const t = (/\bt="(\w+)"/.exec(attrs) || [])[1] || 'n';
+            const ci = r ? colIdx(r[1]) : seq; seq = ci + 1;
+            let v = '';
+            if (inner) {
+              if (t === 'inlineStr') v = textOf(inner);
+              else { const m = /<v>([\s\S]*?)<\/v>/.exec(inner); const raw = m ? xmlDecode(m[1]) : '';
+                v = t === 's' ? (shared[+raw] ?? '') : t === 'b' ? (raw === '1' ? 'TRUE' : 'FALSE') : raw; }
+            }
+            if (t === 'n' && /^-?\d+\.\d{9,}$/.test(v)) v = String(+parseFloat(v).toPrecision(15));
+            row[ci] = v;
+          });
+          for (let k = 0; k < row.length; k++) if (row[k] === undefined) row[k] = '';
+          rows.push(row);
+        });
+        return rows;
+      }
+    };
+  }
+
+  /* ---- writer: stored (uncompressed) zip, inline strings, styles, freeze + filter ---- */
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function zip(files) {
+    const enc = new TextEncoder(); const parts = []; const central = []; let off = 0;
+    for (const f of files) {
+      const name = enc.encode(f.name), data = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(data);
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint32(14, crc, true);
+      h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+      parts.push(new Uint8Array(h.buffer), name, data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint32(16, crc, true);
+      c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+      central.push(new Uint8Array(c.buffer), name);
+      off += 30 + name.length + data.length;
+    }
+    const csize = central.reduce((s, a) => s + a.length, 0);
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
+    return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  const colName = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  /* sheets: [{name, rows:[[...]], widths:[...], styleFn(rowIdx,colIdx,value)->styleId}] style ids: 1 header, 2 green, 3 amber, 4 red, 5 grey, 6 blue */
+  function write(sheets) {
+    const sheetXml = sh => {
+      const rows = sh.rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((v, ci) => {
+        const ref = colName(ci) + (ri + 1); const s = ri === 0 ? 1 : (sh.styleFn ? sh.styleFn(ri, ci, v) || 0 : 0); const sa = s ? ` s="${s}"` : '';
+        if (v === null || v === undefined || v === '') return s ? `<c r="${ref}"${sa}/>` : '';
+        if (typeof v === 'number' && isFinite(v)) return `<c r="${ref}"${sa}><v>${v}</v></c>`;
+        return `<c r="${ref}"${sa} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+      }).join('') + '</row>').join('');
+      const ncol = Math.max(1, ...sh.rows.map(r => r.length));
+      const cols = sh.widths ? '<cols>' + sh.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols>' : '';
+      const filt = sh.rows.length > 1 ? `<autoFilter ref="A1:${colName(ncol - 1)}${sh.rows.length}"/>` : '';
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${rows}</sheetData>${filt}</worksheet>`;
+    };
+    const fills = ['FF1F2937', 'FFDCFCE7', 'FFFEF3C7', 'FFFEE2E2', 'FFF1F5F9', 'FFDBEAFE'];
+    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="${2 + fills.length}"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fills.map(c => `<fill><patternFill patternType="solid"><fgColor rgb="${c}"/><bgColor indexed="64"/></patternFill></fill>`).join('')}</fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>${[3, 4, 5, 6, 7].map(f => `<xf numFmtId="0" fontId="0" fillId="${f}" borderId="0" xfId="0" applyFill="1"/>`).join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+    const safeName = (n, i) => (n || 'Sheet' + (i + 1)).replace(/[\\/?*\[\]:]/g, ' ').slice(0, 31);
+    const files = [
+      { name: '[Content_Types].xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>` },
+      { name: '_rels/.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+      { name: 'xl/workbook.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${xmlEsc(safeName(s.name, i))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets>${sheets[0].rows.length > 1 ? `<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${xmlEsc(safeName(sheets[0].name, 0))}'!$A$1:$${colName(Math.max(...sheets[0].rows.map(r => r.length)) - 1)}$${sheets[0].rows.length}</definedName></definedNames>` : ''}</workbook>` },
+      { name: 'xl/_rels/workbook.xml.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+      { name: 'xl/styles.xml', data: styles },
+      ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(s) }))
+    ];
+    return zip(files);
+  }
+  return { openWorkbook, write };
+})();
+if (typeof module !== 'undefined') module.exports = XL;
+
+</script>
+<script>
+/* ===================== UI ===================== */
+(function () {
+  const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const FIELDS = ['vendor', 'name', 'street', 'house', 'city', 'region', 'postal', 'country'];
+  const OUT_COLS = ['Final Postal Code', 'Status', 'Comment'];
+  const FMT_LABEL = { VALID: 'Valid', FIXED: 'Fixed', INVALID: 'Invalid', MISSING: 'Missing', NOT_USED: 'Not used in country', NO_RULE: 'No rule', NO_COUNTRY: 'No country' };
+  let headers = [], rows = [], workbook = null, fileName = '', results = [], errLog = [], running = false, net = null, startedAt = 0, lastSingle = null, worker = null, health = null, stopReq = false;
+
+  /* ---------- alerts ---------- */
+  function alertMsg(type, html, key) {
+    if (key && document.querySelector(`[data-key="${key}"]`)) return;
+    const d = document.createElement('div'); d.className = 'msg ' + type; if (key) d.dataset.key = key;
+    d.innerHTML = `<div>${{ info: 'ℹ️', ok: '✅', warn: '⚠️', err: '⛔' }[type] || ''}</div><div>${html}</div><button type="button" class="x" aria-label="Dismiss">×</button>`;
+    d.querySelector('.x').addEventListener('click', () => d.remove());
+    $('#alerts').prepend(d);
+  }
+  const clearAlerts = () => { $('#alerts').innerHTML = ''; };
+  window.addEventListener('error', e => alertMsg('err', 'Unexpected problem: ' + esc(e.message) + '. Your data is still in the page; try again or reload.', 'glob'));
+  window.addEventListener('unhandledrejection', e => alertMsg('err', 'Unexpected problem: ' + esc((e.reason && e.reason.message) || e.reason) + '.', 'glob2'));
+  window.addEventListener('beforeunload', e => { if (running) { e.preventDefault(); e.returnValue = ''; } });
+
+  function log(html, cls) {
+    const el = $('#log'); const d = document.createElement('div'); d.innerHTML = html; if (cls) d.className = cls;
+    el.prepend(d); while (el.children.length > 400) el.lastChild.remove();
+  }
+
+  /* ---------- file reading ---------- */
+  function detectDelim(line) {
+    const c = { '\t': 0, ';': 0, ',': 0, '|': 0 }; let q = false;
+    for (const ch of line) { if (ch === '"') q = !q; else if (!q && ch in c) c[ch]++; }
+    return Object.entries(c).sort((a, b) => b[1] - a[1])[0][1] ? Object.entries(c).sort((a, b) => b[1] - a[1])[0][0] : ',';
+  }
+  function parseCSV(text) {
+    text = text.replace(/^\uFEFF/, '');
+    const first = text.split(/\r?\n/).find(l => l.trim()) || '';
+    const d = detectDelim(first); const out = []; let row = [], cur = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; continue; }
+      if (ch === '"' && cur.trim() === '') { q = true; cur = ''; continue; }
+      if (ch === d) { row.push(cur.trim()); cur = ''; continue; }
+      if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cur.trim()); out.push(row); row = []; cur = ''; continue; }
+      cur += ch;
+    }
+    if (cur !== '' || row.length) { row.push(cur.trim()); out.push(row); }
+    if (q) alertMsg('warn', 'The CSV has an unclosed quote (") – the last rows may be merged. Please check the file.', 'csvq');
+    return out;
+  }
+  function toTable(matrix) {
+    const isEmpty = r => !r || !r.some(v => String(v ?? '').trim() !== '');
+    const hi = matrix.findIndex(r => r && r.filter(v => String(v ?? '').trim() !== '').length >= 2);
+    if (hi < 0) throw new Error('No header row found – the sheet needs a row of column names with at least 2 columns.');
+    const seen = {};
+    const hdr = matrix[hi].map((h, i) => {
+      let n = String(h ?? '').trim() || `Column ${i + 1}`;
+      if (seen[n]) { seen[n]++; n = `${n} (${seen[n]})`; } else seen[n] = 1;
+      return n;
+    });
+    const data = [];
+    for (let r = hi + 1; r < matrix.length; r++) {
+      if (isEmpty(matrix[r])) continue;
+      const o = {}; hdr.forEach((h, i) => { o[h] = String(matrix[r][i] ?? '').trim(); }); o.__row = r + 1; data.push(o);
+    }
+    if (!data.length) throw new Error('The header row was found, but there are no data rows below it.');
+    if (matrix[hi].length < Math.max(...matrix.slice(hi + 1, hi + 50).map(r => (r || []).length))) alertMsg('warn', 'Some rows have more cells than the header row – extra cells were ignored.', 'xcells');
+    return { hdr, data };
+  }
+  async function loadFile(file) {
+    if (running) { alertMsg('warn', 'Stop the current check before loading another file.', 'rl'); return; }
+    clearAlerts(); hideRunOutputs(); workbook = null; fileName = file.name; $('#sheetRow').classList.add('hidden');
+    const n = file.name.toLowerCase();
+    try {
+      if (file.size === 0) throw new Error('The file is empty.');
+      if (file.size > 60 * 1024 * 1024) throw new Error('The file is larger than 60 MB. Split it into smaller files.');
+      if (n.endsWith('.xls')) throw new Error('Old Excel format (.xls) is not supported. In Excel choose File → Save As → Excel Workbook (.xlsx), then upload again.');
+      let matrix;
+      if (n.endsWith('.xlsx') || n.endsWith('.xlsm')) {
+        workbook = await XL.openWorkbook(await file.arrayBuffer());
+        if (workbook.sheetNames.length > 1) {
+          $('#sheetSel').innerHTML = workbook.sheetNames.map((s, i) => `<option value="${i}">${esc(s)}</option>`).join('');
+          $('#sheetRow').classList.remove('hidden');
+        }
+        matrix = await workbook.readSheet(0);
+      } else if (n.endsWith('.csv') || n.endsWith('.txt')) {
+        const buf = await file.arrayBuffer();
+        let text = new TextDecoder('utf-8').decode(buf);
+        if (text.includes('\uFFFD')) { text = new TextDecoder('windows-1252').decode(buf); alertMsg('info', 'The CSV was not UTF-8, so it was read as Windows (ANSI) text. Check accented letters look right in the preview.', 'enc'); }
+        matrix = parseCSV(text);
+      } else throw new Error('Unsupported file type. Use .xlsx, .xlsm, .csv or .txt.');
+      setTable(matrix);
+    } catch (e) {
+      headers = []; rows = []; $('#mapSec').classList.add('hidden'); $('#prevSec').classList.add('hidden'); $('#fileMeta').innerHTML = '';
+      alertMsg('err', `<b>Could not read "${esc(file.name)}":</b> ${esc(e.message)}`); checkReady();
+    }
+  }
+  function setTable(matrix) {
+    const t = toTable(matrix); headers = t.hdr; rows = t.data;
+    if (rows.length > 20000) alertMsg('warn', `${rows.length.toLocaleString()} rows loaded. Online checking takes about 1–1.5 seconds per row, so consider splitting the file or using format check only.`, 'big');
+    $('#fileMeta').innerHTML = `<span class="chip"><b>${rows.length.toLocaleString()}</b> rows</span><span class="chip"><b>${headers.length}</b> columns</span><span class="chip">${esc(fileName)}</span>`;
+    populateMapping();
+  }
+
+  /* ---------- mapping ---------- */
+  const hk = h => String(h).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const GUESS = {
+    vendor: ['lifnr', 'vendorid', 'vendorno', 'vendornumber', 'vendorcode', 'supplierid', 'suppliernumber', 'supplier', 'vendor', 'account', 'id'],
+    name: ['name1', 'vendorname', 'suppliername', 'companyname', 'name'],
+    street: ['stras', 'street', 'streetaddress', 'addressline1', 'address1', 'street1', 'address'],
+    house: ['housenum1', 'houseno', 'housenumber', 'housenr'],
+    city: ['ort01', 'city1', 'city', 'town', 'locality', 'ort'],
+    region: ['regio', 'region', 'state', 'province', 'statecode', 'county'],
+    postal: ['pstlz', 'postcode1', 'postcode', 'postalcode', 'postal', 'zipcode', 'zip', 'pincode', 'pin', 'plz'],
+    country: ['land1', 'countrykey', 'countrycode', 'country', 'ctry', 'nation']
+  };
+  function guessMap(hdrs) {
+    const used = new Set(), m = {};
+    for (const f of FIELDS) {
+      let hit = '';
+      for (const c of GUESS[f]) { const h = hdrs.find(h => !used.has(h) && hk(h) === c); if (h) { hit = h; break; } }
+      if (!hit) for (const c of GUESS[f]) { if (c.length < 4) continue; const h = hdrs.find(h => !used.has(h) && hk(h).includes(c) && !/mail|phone|tel|fax|web/.test(hk(h))); if (h) { hit = h; break; } }
+      if (hit) used.add(hit); m[f] = hit;
+    }
+    return m;
+  }
+  function populateMapping() {
+    const g = guessMap(headers);
+    $$('[data-map]').forEach(sel => {
+      sel.innerHTML = '<option value="">— not used —</option>' + headers.map(h => `<option value="${esc(h)}">${esc(h)}</option>`).join('');
+      sel.value = g[sel.dataset.map] || '';
+    });
+    $('#mapSec').classList.remove('hidden'); renderPreview(); checkReady();
+  }
+  const getMap = () => { const m = {}; $$('[data-map]').forEach(s => { m[s.dataset.map] = s.value; }); return m; };
+  function renderPreview() {
+    const m = getMap(); const cols = FIELDS.filter(f => m[f]);
+    if (!cols.length) { $('#prevSec').classList.add('hidden'); return; }
+    let h = '<thead><tr>' + cols.map(c => `<th>${esc(c)} ← ${esc(m[c])}</th>`).join('') + '</tr></thead><tbody>';
+    rows.slice(0, 5).forEach(r => { h += '<tr>' + cols.map(c => `<td title="${esc(r[m[c]])}">${esc(r[m[c]])}</td>`).join('') + '</tr>'; });
+    $('#prevTable').innerHTML = h + '</tbody>'; $('#prevSec').classList.remove('hidden');
+  }
+  function checkReady() {
+    const m = getMap(); const msgs = [];
+    if (rows.length) {
+      if (!m.postal) msgs.push('⛔ Select the <b>Postal Code</b> column.');
+      if (!m.country) msgs.push('⛔ Select the <b>Country</b> column.');
+      const dup = FIELDS.filter(f => m[f]).map(f => m[f]); if (new Set(dup).size !== dup.length) msgs.push('⚠️ The same column is mapped twice – please check.');
+      if (m.postal && m.country && !m.street && !m.city) msgs.push('⚠️ No Street or City mapped – only the format check and Zippopotam can run.');
+      if (m.country) {
+        const bad = rows.slice(0, 2000).filter(r => r[m.country] && !normalizeCountry(r[m.country]));
+        if (bad.length) msgs.push(`⚠️ ${bad.length}${rows.length > 2000 ? '+' : ''} rows have an unrecognised country (e.g. "${esc(bad[0][m.country])}"). They will be marked "Cannot check".`);
+      }
+    }
+    $('#mapMsg').innerHTML = msgs.join('<br>');
+    $('#runBtn').disabled = running || !rows.length || !m.postal || !m.country;
+  }
+
+  /* ---------- settings ---------- */
+  const isOnline = () => $('#runMode').value === 'online';
+  const enabledSources = () => { const o = {}; $$('[data-src]').forEach(c => { o[c.dataset.src] = c.checked; }); return o; };
+  function onDis(src, why, mins) {
+    setSt(src, 'bad', mins ? `paused ${mins} min` : 'off for this run');
+    const what = mins ? `paused for ${mins} minute${mins > 1 ? 's' : ''} and will be retried automatically` : 'switched off for the rest of this run (failed after 4 pauses)';
+    alertMsg('warn', `<b>${esc(SOURCES[src].name)}</b> ${what}. Reason: ${esc(why)}. The other sources continue.`, 'dis-' + src + mins);
+    log(`<span class="wr">⚠ ${esc(SOURCES[src].short)} ${mins ? 'paused ' + mins + ' min' : 'switched off'}: ${esc(why)}</span>`);
+  }
+  function newNet() {
+    return createNet({ timeoutMs: +$('#timeout').value || 12000, onDisable: onDis, onEnable: src => { setSt(src, 'good', 'retrying'); log(`<span class="in">↻ ${esc(SOURCES[src].short)} – pause over, trying again</span>`); } });
+  }
+  function setSt(src, cls, txt) { const el = $('#st-' + src); if (el) { el.className = 'st ' + (cls || ''); el.textContent = txt; } }
+  function syncMode() {
+    const on = isOnline(); $('#srcBox').style.opacity = on ? 1 : .45; $$('#srcBox input,#srcBox select').forEach(i => { i.disabled = !on; });
+    $('#modePill').textContent = on ? 'Online verification on' : 'Offline – format check only'; $('#testBtn').disabled = !on;
+  }
+  async function testConnections() {
+    const t = createNet({ timeoutMs: 10000, maxRetries: 0 }); const en = enabledSources(); const res = {};
+    const tests = {
+      arcgis: () => srcArcGIS(t, 'Pariser Platz 1, Berlin, Germany', 'DE'),
+      nominatim: () => srcNominatim(t, { street: 'Pariser Platz 1', city: 'Berlin' }, 'DE', $('#email').value.trim()),
+      openmeteo: () => srcOpenMeteo(t, 'DE', 'Berlin', '10117').then(r => r.cityFound),
+      zippo: () => srcZippo(t, 'DE', '10117', '10117')
+    };
+    await Promise.all(Object.keys(tests).map(async k => {
+      if (!en[k]) { setSt(k, '', 'off'); return; }
+      setSt(k, 'busy', 'testing…');
+      try { const r = await tests[k](); const ok = Array.isArray(r) ? r.length > 0 : r === true || (r && r.found); setSt(k, 'good', ok ? 'reachable ✓' : 'reachable (no data)'); res[k] = true; }
+      catch (e) { setSt(k, 'bad', (e.type || 'error').toLowerCase().replace('_', ' ')); res[k] = false; alertMsg('warn', `<b>${esc(SOURCES[k].name)}:</b> ${esc(e.message)}`, 'test-' + k); }
+    }));
+    return res;
+  }
+
+  /* ---------- processing ---------- */
+  function rowToVendor(r, m) {
+    const g = k => (m[k] ? String(r[m[k]] ?? '').trim() : '');
+    return { vendor: g('vendor'), name: g('name'), street: g('street'), house: g('house'), city: g('city'), region: g('region'), postal: g('postal'), country: g('country') };
+  }
+  function buildOut(orig, v, res) {
+    const o = Object.assign({}, orig); delete o.__row;
+    const vals = [res.final, res.status, res.comment];
+    o.__cols = OUT_COLS.map(c => headers.includes(c) ? c + ' (tool)' : c);
+    o.__cols.forEach((c, i) => { o[c] = vals[i]; });
+    o.__res = res; o.__v = v; o.__row = orig.__row; return o;
+  }
+  const cfgNow = (online, why) => ({ online, offlineReason: why, sources: enabledSources(), email: $('#email').value.trim(), usPlus4: $('#usPlus4').checked, speed: $('#speed').value });
+  const cat = r => ['Confirmed', 'Format fixed', 'Not applicable'].includes(r.status) ? 'ok' : ['Corrected', 'Found'].includes(r.status) ? 'fix' : ['Not found', 'Cannot check', 'Error'].includes(r.status) ? 'nf' : 'other';
+
+  /* same address used by 2+ vendors → note it on every row, flag if final codes differ */
+  function markDuplicates() {
+    const groups = new Map();
+    results.forEach((o, i) => { const k = addressKey(o.__v); if (!k) return; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); });
+    let n = 0;
+    groups.forEach(idx => {
+      if (idx.length < 2) return; n += idx.length;
+      const finals = [...new Set(idx.map(i => results[i].__res.final || '(blank)'))];
+      idx.forEach(i => {
+        const o = results[i], r = o.__res; const others = idx.filter(j => j !== i);
+        const list = others.slice(0, 5).map(j => `row ${results[j].__row}${results[j].__v.vendor ? ' (' + results[j].__v.vendor + ')' : ''}`).join(', ') + (others.length > 5 ? ` +${others.length - 5} more` : '');
+        let note = `Same address as ${list} – possible duplicate vendor.`;
+        if (finals.length > 1) { note += ` These rows have different final postal codes (${finals.join(' / ')}) – review.`; if (cat(r) !== 'nf') { r.status = 'Review'; r.review = 'Yes'; } }
+        r.dup = true; r.comment = (r.comment ? r.comment + ' ' : '') + note;
+        o[o.__cols[1]] = r.status; o[o.__cols[2]] = r.comment;
+      });
+    });
+    return n;
+  }
+
+  /* background worker – keeps full speed when the tab is hidden or minimised */
+  function makeWorker() {
+    const runner = `
+      let net = null, stop = false;
+      onmessage = async (ev) => {
+        const m = ev.data;
+        if (m.type === 'stop') { stop = true; if (net) net.stop(); return; }
+        if (m.type !== 'start') return;
+        stop = false;
+        net = createNet({ timeoutMs: m.timeoutMs, onDisable: (src, why, mins) => postMessage({ type: 'disabled', src, why, mins }), onEnable: src => postMessage({ type: 'enabled', src }) });
+        let n = 0;
+        await runPool(m.rows, net, m.cfg, m.concurrency, (i, res) => { postMessage({ type: 'row', i, res }); if (++n % 15 === 0) postMessage({ type: 'health', health: net.health }); }, () => stop);
+        postMessage({ type: 'done', health: net.health, stopped: stop });
+      };`;
+    const src = document.getElementById('coreSrc').textContent + '\n' + runner;
+    const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+    const w = new Worker(url); setTimeout(() => URL.revokeObjectURL(url), 10000); return w;
+  }
+
+  async function runAll() {
+    if (running) return;
+    const m = getMap(); if (!m.postal || !m.country) { checkReady(); return; }
+    if ($('#notify').checked && 'Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission(); } catch { } }
+    running = true; stopReq = false; results = []; errLog = []; health = null; clearAlerts();
+    $('#runBtn').disabled = true; $('#resetBtn').disabled = true; $('#stopBtn').classList.remove('hidden'); $('#progBox').classList.remove('hidden');
+    ['#dlBox', '#resCard', '#vizCard'].forEach(s => $(s).classList.add('hidden')); $('#log').innerHTML = '';
+    $('#bar').style.width = '0%'; $('#progPct').textContent = '0%'; $('#progLbl').textContent = 'Starting…';
+    let online = isOnline();
+    if (online && !Object.values(enabledSources()).some(Boolean)) { alertMsg('warn', 'All online sources are unticked – running format check only.'); online = false; }
+    if (online) {
+      log('<span class="in">Testing connections to the selected websites…</span>');
+      const t = await testConnections();
+      if (!Object.values(t).some(Boolean)) { online = false; alertMsg('err', '<b>None of the websites could be reached</b> (no internet or blocked by your company network). Running <b>format check only</b>.', 'none'); log('<span class="bad">No website reachable – format check only</span>'); }
+      else Object.keys(t).forEach(k => { if (t[k] === false) { $(`[data-src="${k}"]`).checked = false; log(`<span class="wr">${esc(SOURCES[k].short)} unreachable – skipped for this run</span>`); } });
+    }
+    if (stopReq) { finishRun(true); return; }
+    const cfg = cfgNow(online, isOnline() && !online ? 'Online check not possible – no website could be reached (internet/firewall). Result is based on format only.' : '');
+    const items = rows.map(r => rowToVendor(r, m)); const total = items.length; const conc = +$('#conc').value || 10;
+    Object.keys(SOURCES).forEach(k => { if (cfg.sources[k] && online) setSt(k, 'good', 'in use'); });
+    const c = { ok: 0, fix: 0, rev: 0, nf: 0, err: 0, done: 0 };
+    $('#sTotal').textContent = total; ['#sOk', '#sFix', '#sRev', '#sNf', '#sErr'].forEach(s => { $(s).textContent = '0'; });
+    startedAt = Date.now(); results = new Array(total);
+    const uKey = v => [v.country, v.postal, v.house, v.street, v.city, v.region].map(x => String(x || '').trim().toLowerCase().replace(/\s+/g, ' ')).join('|');
+    const uMap = new Map(), uItems = [], uRows = [];
+    items.forEach((v, i) => { const k = uKey(v); if (!uMap.has(k)) { uMap.set(k, uItems.length); uItems.push(v); uRows.push([]); } uRows[uMap.get(k)].push(i); });
+    if (uItems.length < total) log(`<span class="in">${total - uItems.length} rows repeat an address already in the file – each address is checked once and the result reused.</span>`);
+    log(`<b>Started: ${total} rows · ${online ? `online (${cfg.speed}), ${conc} rows in parallel` : 'format check only'}</b>`);
+    let lastPaint = 0;
+    const onRow = (i, res) => {
+      if (results[i]) return;
+      res = typeof structuredClone === 'function' ? structuredClone(res) : JSON.parse(JSON.stringify(res));
+      results[i] = buildOut(rows[i], items[i], res); c.done++;
+      if (res.errors) { c.err++; errLog.push(i); }
+      const k = cat(res); if (k === 'ok') c.ok++; else if (k === 'fix') c.fix++; else if (k === 'nf') c.nf++; else c.rev++;
+      const v = items[i];
+      log(`<span class="${k === 'ok' ? 'ok' : k === 'nf' ? 'bad' : 'wr'}">[row ${rows[i].__row}] ${esc(res.status)}</span> · ${esc(v.vendor)} ${esc(v.country)} "${esc(v.postal)}" → <b>${esc(res.final || '—')}</b>${res.errors ? ' <span class="bad">⚠ ' + esc(res.errors.slice(0, 100)) + '</span>' : ''}`);
+      const now = Date.now();
+      if (now - lastPaint > 250 || c.done === total) {
+        lastPaint = now;
+        $('#sOk').textContent = c.ok; $('#sFix').textContent = c.fix; $('#sRev').textContent = c.rev; $('#sNf').textContent = c.nf; $('#sErr').textContent = c.err;
+        const pct = Math.round(c.done / total * 100); $('#bar').style.width = pct + '%'; $('#progPct').textContent = pct + '%';
+        const secs = Math.max(0.001, (now - startedAt) / 1000), left = Math.round(secs / c.done * (total - c.done));
+        $('#progLbl').textContent = `${c.done} / ${total} checked · ${(c.done / secs).toFixed(1)} rows/sec`;
+        $('#etaHint').textContent = c.done < total ? `≈ ${left > 90 ? Math.round(left / 60) + ' min' : left + ' s'} left` : '';
+        document.title = `(${pct}%) Postal Validator`;
+      }
+    };
+    let usedWorker = false;
+    if (typeof Worker !== 'undefined') {
+      try {
+        worker = makeWorker();
+        usedWorker = await new Promise(resolve => {
+          worker.onmessage = ev => {
+            const d = ev.data;
+            if (d.type === 'row') uRows[d.i].forEach(i => onRow(i, d.res));
+            else if (d.type === 'health') health = d.health;
+            else if (d.type === 'disabled') onDis(d.src, d.why, d.mins);
+            else if (d.type === 'enabled') { setSt(d.src, 'good', 'retrying'); log(`<span class="in">↻ ${esc(SOURCES[d.src].short)} – pause over, trying again</span>`); }
+            else if (d.type === 'done') { health = d.health; resolve(true); }
+          };
+          worker.onerror = ev => { if (ev && ev.preventDefault) ev.preventDefault(); log('<span class="wr">Background mode is not available in this browser – continuing in this tab (keep the tab visible for best speed).</span>'); resolve(false); };
+          worker.postMessage({ type: 'start', rows: uItems, cfg, concurrency: conc, timeoutMs: +$('#timeout').value || 12000 });
+        });
+      } catch (e) { usedWorker = false; }
+      if (worker) { worker.terminate(); worker = null; }
+    }
+    if (!usedWorker && !stopReq) {      // fallback: run inside the page
+      net = newNet();
+      const todo = uItems.map((v, u) => u).filter(u => uRows[u].some(i => !results[i]));
+      await runPool(todo.map(u => uItems[u]), net, cfg, conc, (j, res) => uRows[todo[j]].forEach(i => onRow(i, res)), () => stopReq);
+      health = net.health;
+    }
+    finishRun(stopReq);
+  }
+  function finishRun(stopped) {
+    running = false; $('#stopBtn').classList.add('hidden'); $('#resetBtn').disabled = false; $('#etaHint').textContent = '';
+    results = results.filter(Boolean);
+    if (stopped) log('<span class="wr">Stopped by user – partial results kept.</span>');
+    if (health) Object.keys(SOURCES).forEach(k => { const h = health[k]; if (h && (h.ok || h.fail)) setSt(k, h.disabled ? 'bad' : h.fail ? 'busy' : 'good', h.disabled ? 'switched off' : `${h.ok} ok · ${h.fail} failed`); });
+    if (!results.length) { checkReady(); document.title = 'Global Postal Code Validator & Finder'; return; }
+    const dups = markDuplicates();
+    const R = results.map(o => o.__res); const k = x => R.filter(r => cat(r) === x).length;
+    const secs = Math.round((Date.now() - startedAt) / 1000);
+    $('#doneMsg').innerHTML = `<div>✅</div><div><b>${stopped ? 'Stopped' : 'Done'} – ${results.length} of ${rows.length} rows in ${secs > 90 ? Math.round(secs / 60) + ' min' : secs + ' s'}.</b> ${k('ok')} confirmed/OK, ${k('fix')} corrected/found, ${k('other')} to review/not verified, ${k('nf')} not found/cannot check${dups ? `, ${dups} rows share an address with another vendor` : ''}${errLog.length ? `, ${errLog.length} rows had website errors (shown in Comment)` : ''}.</div>`;
+    $('#dlBox').classList.remove('hidden'); $('#resCard').classList.remove('hidden'); renderResults(); renderReport(); checkReady(); $('#repCnt').textContent = results.length; $('#repCnt').classList.remove('hidden');
+    document.title = (stopped ? '■ Stopped' : '✅ Done') + ' – Postal Validator';
+    if ($('#autoDl').checked) exportXlsx();
+    if ($('#notify').checked && 'Notification' in window && Notification.permission === 'granted') {
+      try { new Notification('Postal code check finished', { body: `${results.length} rows checked${$('#autoDl').checked ? ' – Excel saved to Downloads' : ''}.` }); } catch { }
+    }
+  }
+
+  /* ---------- results table ---------- */
+  const tagCls = r => { const k = cat(r); return k === 'ok' ? 't-ok' : k === 'nf' ? 't-bad' : k === 'fix' ? 't-fix' : r.status === 'Review' ? 't-wr' : 't-n'; };
+  let chartFilter = null;
+  const chartLabel = f => { const [t, ...v] = f.split(':'); const val = v.join(':'); return ({ status: 'Status', fmt: 'Format', country: 'Country', issue: 'Issue' }[t] || t) + ' = ' + (t === 'fmt' ? (FMT_LABEL[val] || val) : val); };
+  function matchChart(o, f) {
+    const r = o.__res, v = o.__v; const [t, ...rest] = f.split(':'); const val = rest.join(':');
+    if (t === 'status') return r.status === val;
+    if (t === 'fmt') return (r.formatCheck || 'ERROR') === val;
+    if (t === 'issue') return issueOf(r).includes(val);
+    if (t === 'country') {
+      if (r.countryIso) return r.countryIso === val;
+      if (val === 'Unknown') return true;
+      if (val === '(blank)') return !v.country;
+      return (v.country + ' (unrecognised)') === val;
+    }
+    return true;
+  }
+  function applyChartFilter(f) {
+    chartFilter = f; $('#filter').value = 'all'; showTab('check'); renderResults();
+    setTimeout(() => $('#resCard').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  }
+  function countUp(root) {
+    root.querySelectorAll('.kpi .v').forEach(el => {
+      const m = /^(\d+)(%?)$/.exec(el.textContent.trim()); if (!m) return;
+      const end = +m[1], suf = m[2], t0 = performance.now(), dur = 700;
+      const step = now => { const k = Math.min(1, (now - t0) / dur); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+  }
+  function renderResults() {
+    const f = $('#filter').value;
+    const list = results.filter(o => { const r = o.__res; return f === 'all' || (f === 'review' && (r.review === 'Yes' || r.status === 'Review')) || (f === 'change' && r.change === 'Yes') || (f === 'notfound' && cat(r) === 'nf') || (f === 'errors' && r.errors) || (f === 'dup' && r.dup); });
+    if (chartFilter) { list.length = 0; results.forEach(o => { if (matchChart(o, chartFilter)) list.push(o); }); }
+    $('#fltChip').classList.toggle('on', !!chartFilter); $('#fltTxt').textContent = chartFilter ? 'Chart filter: ' + chartLabel(chartFilter) : '';
+    $('#resCount').textContent = `${list.length} of ${results.length}`;
+    let h = '<thead><tr><th>Row</th><th>Vendor</th><th>Name</th><th>Country</th><th>Original</th><th>Final postal code</th><th>Status</th><th>Comment</th></tr></thead><tbody>';
+    list.slice(0, 500).forEach(o => {
+      const r = o.__res, v = o.__v;
+      h += `<tr><td class="mono">${o.__row}</td><td>${esc(v.vendor)}</td><td title="${esc(v.name)}">${esc(v.name)}</td><td>${esc(v.country)}</td><td class="mono">${esc(v.postal)}</td><td class="final" style="color:${r.change === 'Yes' ? 'var(--accent)' : 'inherit'}">${esc(r.final || '—')}</td><td><span class="tag ${tagCls(r)}">${esc(r.status)}</span></td><td style="white-space:normal;max-width:560px;min-width:280px">${esc(r.comment)}</td></tr>`;
+    });
+    if (!list.length) h += '<tr><td colspan="8" class="hint">No rows match this filter.</td></tr>';
+    $('#resTable').innerHTML = h + '</tbody>';
+  }
+
+  /* ---------- export ---------- */
+  function outRows() {
+    const cols = [...headers, ...results[0].__cols];
+    return { cols, data: results.map(o => cols.map(c => o[c])) };
+  }
+  function download(blob, name) { const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
+  const baseName = () => (fileName || 'vendors').replace(/\.[^.]+$/, '');
+  function exportXlsx() {
+    try {
+      if (!results.length) throw new Error('No results yet.');
+      const { cols, data } = outRows();
+      const iFin = cols.indexOf(results[0].__cols[0]), iSt = cols.indexOf(results[0].__cols[1]);
+      const styleFn = (r, c) => {
+        const res = results[r - 1].__res;
+        if (c === iFin) return res.change === 'Yes' ? 6 : 0;
+        if (c === iSt) { const k = cat(res); return k === 'ok' ? 2 : k === 'nf' ? 4 : 3; }
+        return 0;
+      };
+      const widths = cols.map((c, i) => i === cols.length - 1 ? 90 : /name|street|stras|address/i.test(c) ? 28 : 15);
+      download(XL.write([{ name: 'Results', rows: [cols, ...data], widths, styleFn }]), baseName() + '_postal_checked.xlsx');
+    } catch (e) { alertMsg('err', 'Excel download failed: ' + esc(e.message) + '. Try the CSV download instead.'); }
+  }
+  function exportCsv() {
+    try {
+      if (!results.length) throw new Error('No results yet.');
+      const { cols, data } = outRows();
+      const q = v => { const s = String(v ?? ''); return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+      const csv = '\uFEFF' + [cols, ...data].map(r => r.map(q).join(',')).join('\r\n');
+      download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), baseName() + '_postal_checked.csv');
+    } catch (e) { alertMsg('err', 'CSV download failed: ' + esc(e.message)); }
+  }
+  function sampleFile() {
+    const s = [['Vendor ID', 'Name', 'Street', 'City', 'Region', 'Postal Code', 'Country'],
+      ['V001', 'Sample Trading Pvt Ltd', 'Dalal Street', 'Mumbai', 'MH', '400001', 'IN'],
+      ['V002', 'Beispiel GmbH', 'Pariser Platz 1', 'Berlin', '', 'D-10117', 'Germany'],
+      ['V003', 'Example Ltd', '10 Downing Street', 'London', '', 'sw1a2aa', 'GB'],
+      ['V004', 'Exemple SARL', '5 Avenue Anatole France', 'Paris', '', '75008', 'FR'],
+      ['V005', 'Voorbeeld BV', 'Dam 1', 'Amsterdam', '', '1012jS', 'NL'],
+      ['V006', 'Sample Corp', '1600 Pennsylvania Ave NW', 'Washington', 'DC', '20500', 'US'],
+      ['V007', 'Leading Zero Inc', '1 Main St', 'Newark', 'NJ', '7102', 'USA'],
+      ['V008', 'Missing Code KK', '1-1 Marunouchi', 'Chiyoda-ku, Tokyo', '', '', 'JP'],
+      ['V009', 'Wrong Format Ltda', 'Av. Paulista 1000', 'São Paulo', 'SP', '1310100', 'BR'],
+      ['V010', 'Gulf Supplies LLC', 'Sheikh Zayed Road', 'Dubai', '', '', 'United Arab Emirates'],
+      ['V011', 'Placeholder Co', 'MG Road', 'Bengaluru', 'KA', '000000', 'IN'],
+      ['V012', 'Unknown Country', 'Main Road', 'Somewhere', '', '12345', 'Atlantis']];
+    download(XL.write([{ name: 'Vendors', rows: s, widths: [10, 26, 28, 18, 8, 12, 20] }]), 'sample_vendors_global.xlsx');
+  }
+
+  /* ---------- single vendor ---------- */
+  const SV = ['vendor', 'name', 'street', 'city', 'region', 'postal', 'country'];
+  const svv = k => $('#sv_' + k).value.trim();
+  const syncSv = () => { $('#svRun').disabled = running || !svv('country'); };
+  function parsePaste() {
+    const t = $('#svPaste').value.replace(/\r/g, '').split('\n').find(l => l.trim()); if (!t) return;
+    const parts = detectDelim(t) === '\t' ? t.split('\t') : (parseCSV(t)[0] || []);
+    SV.forEach((k, i) => { $('#sv_' + k).value = (parts[i] || '').trim(); }); syncSv();
+  }
+  async function runSingle() {
+    const v = { vendor: svv('vendor'), name: svv('name'), street: svv('street'), house: '', city: svv('city'), region: svv('region'), postal: svv('postal'), country: svv('country') };
+    const btn = $('#svRun'); btn.disabled = true; btn.textContent = 'Checking…'; const box = $('#svOut'); box.classList.remove('hidden'); box.innerHTML = '<div class="hint">Checking format and searching sources…</div>';
+    try {
+      const n = newNet(); const r = await processVendor(v, n, cfgNow(isOnline())); lastSingle = r;
+      box.innerHTML = `<div class="div"></div><span class="label">Result</span><div class="btns"><span class="big" style="color:${r.change === 'Yes' ? 'var(--accent)' : 'inherit'}">${esc(r.final || '—')}</span><span class="tag ${tagCls(r)}">${esc(r.status)}</span></div>
+        <div style="margin-top:10px;font-size:13px"><b>Comment:</b> ${esc(r.comment)}</div><div class="btns" style="margin-top:10px"><button type="button" class="btn btn-a" id="svCopy">Copy final code</button><button type="button" class="btn btn-s" id="svCopyRow">Copy code + status + comment</button></div>`;
+      $('#svCopy').addEventListener('click', e => copyText(r.final || '', e.currentTarget));
+      $('#svCopyRow').addEventListener('click', e => copyText([r.final, r.status, r.comment].join('\t'), e.currentTarget));
+    } catch (e) { box.innerHTML = `<div class="msg err"><div>⛔</div><div>${esc(e.message || e)}</div></div>`; }
+    finally { btn.textContent = 'Check postal code'; syncSv(); }
+  }
+  async function copyText(t, btn) {
+    const old = btn.textContent;
+    try { await navigator.clipboard.writeText(t); btn.textContent = 'Copied ✓'; }
+    catch { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); btn.textContent = 'Copied ✓'; } catch { btn.textContent = 'Copy failed'; } ta.remove(); }
+    setTimeout(() => { btn.textContent = old; }, 1300);
+  }
+
+
+  /* ---------- analysis visuals ---------- */
+  const COL = { ok: '#4ade80', fix: '#7b68ff', rev: '#f5c451', nf: '#f87171', n: '#52525b' };
+  const pctS = (a, b) => b ? Math.round(a / b * 100) + '%' : '0%';
+  const catColor = r => { const k = cat(r); return k === 'ok' ? COL.ok : k === 'fix' ? COL.fix : k === 'nf' ? COL.nf : r.status === 'Review' ? COL.rev : COL.n; };
+  function hbars(items, total) {
+    const max = Math.max(1, ...items.map(x => x.n));
+    return items.map(x => `<div class="hb"${x.f ? ` data-f="${esc(x.f)}" tabindex="0" role="button" title="Show these rows"` : ''}><span class="l" title="${esc(x.label)}">${esc(x.label)}</span><span class="t" role="img" aria-label="${esc(x.label)}: ${x.n}"><i style="width:${x.n / max * 100}%;background:${x.c}"></i></span><span class="n">${x.n} · ${pctS(x.n, total)}</span></div>`).join('');
+  }
+  function donut(parts, total) {
+    const R = 52, C = 2 * Math.PI * R; let off = 0;
+    const segs = parts.filter(p => p.n).map(p => { const len = p.n / total * C; const s = `<circle r="${R}" cx="70" cy="70" fill="none" stroke="${p.c}" stroke-width="22" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"><title>${esc(p.label)}: ${p.n}</title></circle>`; off += len; return s; }).join('');
+    return `<div class="donut"><svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="Confidence levels"><circle r="${R}" cx="70" cy="70" fill="none" style="stroke:var(--track)" stroke-width="22"/>${segs}<text x="70" y="68" text-anchor="middle" font-size="20" font-weight="800" style="fill:var(--text)">${total}</text><text x="70" y="86" text-anchor="middle" font-size="10" style="fill:var(--muted)">rows</text></svg>
+      <div>${parts.map(p => `<div class="hb" style="grid-template-columns:minmax(90px,max-content) 72px"><span class="l"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${p.c};margin-right:6px"></span>${esc(p.label)}</span><span class="n">${p.n} · ${pctS(p.n, total)}</span></div>`).join('')}</div></div>`;
+  }
+  function renderViz() {
+    if (!results.length) { $('#vizCard').classList.add('hidden'); return; }
+    const R = results.map(o => o.__res), N = R.length;
+    const conf = R.filter(r => cat(r) === 'ok').length, chg = R.filter(r => r.change === 'Yes').length, rev = R.filter(r => r.review === 'Yes').length;
+    const scored = R.filter(r => r.level !== 'None'), avg = scored.length ? Math.round(scored.reduce((s, r) => s + r.confidence, 0) / scored.length) : 0;
+    const errRows = R.filter(r => r.errors).length, dupRows = R.filter(r => r.dup).length;
+    $('#kpis').innerHTML = [['Rows analysed', N, fileName || ''], ['Confirmed / OK', pctS(conf, N), conf + ' rows'], ['Change needed', chg, pctS(chg, N) + ' of rows'], ['Review needed', rev, pctS(rev, N) + ' of rows'], ['Avg confidence', avg, (errRows ? errRows + ' rows with website errors' : 'no website errors') + (dupRows ? ` · ${dupRows} shared addresses` : '')]]
+      .map(([k, v, s]) => `<div class="kpi"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
+    // 1 results
+    const byRes = {}; R.forEach(r => { (byRes[r.status] = byRes[r.status] || { label: r.status, n: 0, c: catColor(r), f: 'status:' + r.status }).n++; });
+    const resItems = Object.values(byRes).sort((a, b) => b.n - a.n);
+    // 2 confidence
+    const lv = { High: 0, Medium: 0, Low: 0, None: 0 }; R.forEach(r => { lv[r.level] = (lv[r.level] || 0) + 1; });
+    const lvParts = [{ label: 'High', n: lv.High, c: COL.ok }, { label: 'Medium', n: lv.Medium, c: COL.rev }, { label: 'Low', n: lv.Low, c: COL.nf }, { label: 'None', n: lv.None, c: COL.n }];
+    // 3 format
+    const fc = {}; const fcCol = { VALID: COL.ok, FIXED: COL.fix, INVALID: COL.nf, MISSING: COL.rev, NOT_USED: COL.n, NO_RULE: COL.n, NO_COUNTRY: COL.nf };
+    R.forEach(r => { const k = r.formatCheck || 'ERROR'; (fc[k] = fc[k] || { label: FMT_LABEL[k] || 'Error', n: 0, c: fcCol[k] || COL.n, f: 'fmt:' + k }).n++; });
+    // 4 countries stacked
+    const byC = {}; R.forEach((r, i) => { const k = r.countryIso || 'Unknown'; const g = byC[k] = byC[k] || { ok: 0, fix: 0, rev: 0, nf: 0, n: 0 }; g.n++; const c = cat(r); g[c === 'other' ? 'rev' : c]++; });
+    const topC = Object.entries(byC).sort((a, b) => b[1].n - a[1].n).slice(0, 10); const maxC = Math.max(1, ...topC.map(x => x[1].n));
+    const cHtml = topC.map(([k, g]) => `<div class="hb" data-f="country:${esc(k)}" tabindex="0" role="button" title="Show these rows"><span class="l">${esc(k === 'Unknown' ? 'Unknown' : k + ' · ' + (COUNTRY[k] ? COUNTRY[k].name : ''))}</span><span class="t" role="img" aria-label="${esc(k)}: ${g.ok} confirmed, ${g.fix} corrected or found, ${g.rev} review or unverified, ${g.nf} not found" style="width:${g.n / maxC * 100}%">${['ok', 'fix', 'rev', 'nf'].map(s => g[s] ? `<i style="width:${g[s] / g.n * 100}%;background:${COL[s]}" title="${s}: ${g[s]}"></i>` : '').join('')}</span><span class="n">${g.n}</span></div>`).join('');
+    // 5 sources
+    let srcHtml = '<div class="hint">Online sources were not used in this run (format check only).</div>';
+    if (health && Object.keys(SOURCES).some(k => health[k] && (health[k].ok || health[k].fail))) {
+      const agree = {}; R.forEach(r => (r.agreeing || '').split(' + ').filter(Boolean).forEach(s => { agree[s] = (agree[s] || 0) + 1; }));
+      const maxS = Math.max(1, ...Object.keys(SOURCES).map(k => health[k].ok + health[k].fail));
+      srcHtml = Object.keys(SOURCES).map(k => { const h = health[k], t = h.ok + h.fail; return `<div class="hb"><span class="l">${esc(SOURCES[k].short)}${h.disabled ? ' (switched off)' : t === 0 ? ' (not used)' : ''}</span><span class="t" style="width:${t / maxS * 100}%" role="img" aria-label="${esc(SOURCES[k].short)}: ${h.ok} successful, ${h.fail} failed calls">${h.ok ? `<i style="width:${h.ok / Math.max(t, 1) * 100}%;background:${COL.ok}"></i>` : ''}${h.fail ? `<i style="width:${h.fail / Math.max(t, 1) * 100}%;background:${COL.nf}"></i>` : ''}</span><span class="n">${agree[SOURCES[k].short] || 0} agreed</span></div>`; }).join('')
+        + `<div class="legend"><span style="--c:${COL.ok}">Successful calls</span><span style="--c:${COL.nf}">Failed calls</span><span>Right column = rows where the source agreed with the final code. In Fast mode later sources are only asked when needed.</span></div>`;
+    }
+    $('#viz').innerHTML =
+      `<div class="vbox"><h4>Status breakdown</h4>${hbars(resItems, N)}</div>` +
+      `<div class="vbox"><h4>Confidence level</h4>${donut(lvParts, N)}</div>` +
+      `<div class="vbox"><h4>Step 1 – Format check</h4>${hbars(Object.values(fc).sort((a, b) => b.n - a.n), N)}</div>` +
+      `<div class="vbox"><h4>Top ${topC.length} countries by rows</h4>${cHtml}<div class="legend"><span style="--c:${COL.ok}">Confirmed</span><span style="--c:${COL.fix}">Corrected / found</span><span style="--c:${COL.rev}">Review / not verified</span><span style="--c:${COL.nf}">Not found / cannot check</span></div></div>` +
+      `<div class="vbox" style="grid-column:1/-1"><h4>Source performance</h4>${srcHtml}</div>`;
+    $('#vizHint').textContent = `${N} rows${N < rows.length ? ` (stopped early – ${rows.length} loaded)` : ''}`;
+    $('#vizCard').classList.remove('hidden');
+  }
+
+  /* ---------- Data Quality Report tab ---------- */
+  function showTab(t) {
+    $$('.tabs button').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    $$('.navlinks button').forEach(b => b.classList.toggle('on', b.dataset.go === t));
+    $('#tabCheck').classList.toggle('hidden', t !== 'check'); $('#tabReport').classList.toggle('hidden', t !== 'report');
+    if (t === 'report') renderReport();
+  }
+  const dqColor = v => v >= 85 ? COL.ok : v >= 65 ? COL.rev : COL.nf;
+  const pctN = (a, b) => b ? Math.round(a / b * 100) : 0;
+  function issueOf(r) {
+    const c = r.comment || '', out = [];
+    if (r.formatCheck === 'MISSING') out.push(/placeholder/.test(c) ? 'Placeholder value (00000, N/A…)' : 'Postal code missing');
+    if (r.formatCheck === 'INVALID') out.push('Invalid format');
+    if (r.formatCheck === 'FIXED') {
+      if (/leading zero/.test(c)) out.push('Leading zero lost (Excel)');
+      if (/prefix/.test(c)) out.push('Country prefix in code (D-, F-…)');
+      if (/spacing|upper case/.test(c)) out.push('Spacing / punctuation / case');
+      if (/decimal/.test(c)) out.push('Excel decimal ".0"');
+    }
+    if (r.formatCheck === 'NO_COUNTRY') out.push('Country missing / not recognised');
+    if (r.status === 'Corrected' && r.formatCheck !== 'INVALID') out.push('Wrong postal code for address');
+    if (/same postal area/.test(c)) out.push('Possible PO Box / large-customer code');
+    if (r.status === 'Review' && !/same postal area/.test(c) && r.formatCheck !== 'NOT_USED') out.push('Weak / conflicting evidence');
+    if (r.status === 'Not verified') out.push('Could not be verified online');
+    if (r.status === 'Not found') out.push('No postal code found');
+    if (r.formatCheck === 'NOT_USED' && r.final) out.push('Value present in no-postal-code country');
+    if (r.dup) out.push('Same address as another vendor');
+    if (r.errors) out.push('Website error during check');
+    return out;
+  }
+  function reportData() {
+    const R = results.map(o => o.__res), V = results.map(o => o.__v), N = R.length, m = getMap();
+    const okOrig = r => ['Confirmed', 'Not applicable'].includes(r.status) && r.formatCheck !== 'FIXED';
+    const fmtValid = R.filter(r => ['VALID', 'NOT_USED', 'NO_RULE'].includes(r.formatCheck) && !(r.formatCheck === 'NOT_USED' && r.final)).length;
+    const fields = [['Vendor ID', 'vendor'], ['Name', 'name'], ['Street', 'street'], ['City', 'city'], ['Region / State', 'region'], ['Postal Code', 'postal'], ['Country', 'country']].filter(f => m[f[1]]);
+    const complete = fields.map(([l, k]) => ({ label: l, n: V.filter(v => String(v[k] || '').trim()).length }));
+    const compPct = complete.length ? Math.round(complete.reduce((s, x) => s + x.n, 0) / (complete.length * N) * 100) : 0;
+    const accurate = R.filter(okOrig).length, action = R.filter(r => r.change === 'Yes' || r.review === 'Yes' || r.status === 'Review').length;
+    const score = Math.round(0.5 * pctN(accurate, N) + 0.3 * pctN(fmtValid, N) + 0.2 * compPct);
+    const issues = {}; R.forEach(r => issueOf(r).forEach(k => { issues[k] = (issues[k] || 0) + 1; }));
+    const orig = [
+      { label: 'Correct (confirmed as-is)', n: R.filter(okOrig).length, c: COL.ok },
+      { label: 'Right code, wrong formatting', n: R.filter(r => r.formatCheck === 'FIXED' && cat(r) !== 'nf').length, c: COL.fix },
+      { label: 'Wrong / invalid code (replaced)', n: R.filter(r => r.status === 'Corrected').length, c: COL.nf },
+      { label: 'Missing (filled by tool)', n: R.filter(r => r.status === 'Found').length, c: '#c084fc' },
+      { label: 'Needs review', n: R.filter(r => r.status === 'Review').length, c: COL.rev },
+      { label: 'Unverified / not found / cannot check', n: R.filter(r => ['Not verified', 'Not found', 'Cannot check', 'Error'].includes(r.status)).length, c: COL.n }];
+    const bands = [0, 20, 40, 55, 80].map((lo, i, a) => ({ lo, hi: a[i + 1] ? a[i + 1] - 1 : 100 }));
+    bands.forEach(b => { b.n = R.filter(r => r.level !== 'None' && r.confidence >= b.lo && r.confidence <= b.hi).length; });
+    const byC = {};
+    R.forEach((r, i) => {
+      const k = r.countryIso || (V[i].country ? V[i].country + ' (unrecognised)' : '(blank)');
+      const g = byC[k] = byC[k] || { k, n: 0, fmt: 0, acc: 0, fix: 0, rev: 0, miss: 0, comp: 0 };
+      g.n++; if (['VALID', 'NOT_USED', 'NO_RULE'].includes(r.formatCheck)) g.fmt++; if (okOrig(r)) g.acc++;
+      if (['Corrected', 'Found'].includes(r.status)) g.fix++; if (r.status === 'Review') g.rev++; if (r.formatCheck === 'MISSING') g.miss++;
+      g.comp += fields.length ? fields.filter(([, f]) => String(V[i][f] || '').trim()).length / fields.length : 1;
+    });
+    const countries = Object.values(byC).map(g => ({ ...g, score: Math.round(0.5 * pctN(g.acc, g.n) + 0.3 * pctN(g.fmt, g.n) + 0.2 * Math.round(g.comp / g.n * 100)) })).sort((a, b) => b.n - a.n);
+    return { R, N, fields, complete, compPct, accurate, fmtValid, action, score, issues, orig, bands, countries };
+  }
+  function renderReport() {
+    const has = results.length > 0;
+    $('#repEmpty').classList.toggle('hidden', has); $('#repBody').classList.toggle('hidden', !has);
+    if (!has) return;
+    const d = reportData(), N = d.N;
+    const R = 46, C = 2 * Math.PI * R, len = d.score / 100 * C;
+    $('#repScore').innerHTML = `<div class="score"><svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Data quality score ${d.score} out of 100"><circle r="${R}" cx="60" cy="60" fill="none" style="stroke:var(--track)" stroke-width="14"/><circle r="${R}" cx="60" cy="60" fill="none" stroke="${dqColor(d.score)}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${len} ${C - len}" transform="rotate(-90 60 60)"/><text x="60" y="64" text-anchor="middle" font-size="26" font-weight="800" style="fill:var(--text)" class="ring">${d.score}</text><text x="60" y="82" text-anchor="middle" font-size="10" style="fill:var(--muted)">of 100</text></svg>
+      <div><div style="font-size:18px;font-weight:800">Data Quality Score: ${d.score >= 85 ? 'Good' : d.score >= 65 ? 'Fair' : 'Poor'}</div><div class="help" style="font-size:12.5px;max-width:70ch">50% postal accuracy (original code confirmed) + 30% format validity + 20% field completeness. File: ${esc(fileName)} · ${N.toLocaleString()} rows${results.length < rows.length ? ` (partial run – ${rows.length} loaded)` : ''}.</div></div></div>`;
+    $('#repKpis').innerHTML = [['Postal accuracy', pctN(d.accurate, N) + '%', `${d.accurate} codes correct as-is`], ['Format valid', pctN(d.fmtValid, N) + '%', `${N - d.fmtValid} badly formatted/missing`], ['Completeness', d.compPct + '%', `${d.fields.length} mapped fields`], ['Rows needing action', d.action, pctN(d.action, N) + '% of rows'], ['Duplicate addresses', d.R.filter(r => r.dup).length, 'rows sharing an address']]
+      .map(([k, v, s]) => `<div class="kpi"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
+    countUp($('#repKpis'));
+    $('#repComplete').innerHTML = d.complete.map(x => { const p = pctN(x.n, N); return `<div class="hb"><span class="l">${esc(x.label)}</span><span class="t" role="img" aria-label="${esc(x.label)} ${p}% filled"><i style="width:${p}%;background:${dqColor(p)}"></i></span><span class="n">${p}% · ${N - x.n} blank</span></div>`; }).join('') || '<div class="hint">No fields mapped.</div>';
+    const iss = Object.entries(d.issues).sort((a, b) => b[1] - a[1]).map(([label, n]) => ({ label, n, f: 'issue:' + label, c: /Wrong|Invalid|missing|No postal|Placeholder|Country/.test(label) ? COL.nf : /formatting|Leading|prefix|Spacing|decimal/i.test(label) ? COL.fix : COL.rev }));
+    $('#repIssues').innerHTML = iss.length ? hbars(iss, N) + `<div class="legend"><span style="--c:${COL.nf}">Data error</span><span style="--c:${COL.fix}">Formatting only</span><span style="--c:${COL.rev}">Check / risk</span></div>` : '<div class="hint">No issues found 🎉</div>';
+    $('#repOrig').innerHTML = donut(d.orig, N).replace('Confidence levels', 'Original postal code quality');
+    const mx = Math.max(1, ...d.bands.map(b => b.n));
+    $('#repHist').innerHTML = `<div class="hist" role="img" aria-label="Confidence distribution">${d.bands.map(b => `<div><span>${b.n}</span><i style="height:${b.n / mx * 110}px;background:${b.lo >= 80 ? COL.ok : b.lo >= 55 ? COL.rev : COL.nf}"></i><span>${b.lo}–${b.hi}</span></div>`).join('')}</div><div class="legend"><span style="--c:${COL.nf}">Low &lt;55</span><span style="--c:${COL.rev}">Medium 55–79</span><span style="--c:${COL.ok}">High ≥80</span></div>`;
+    const worst = Math.min(...d.countries.filter(g => g.n >= 5).map(g => g.score));
+    $('#repCountry').innerHTML = '<thead><tr><th>Country</th><th>Rows</th><th>DQ score</th><th>Format valid</th><th>Confirmed as-is</th><th>Corrected / found</th><th>Review</th><th>Missing code</th></tr></thead><tbody>' +
+      d.countries.slice(0, 60).map(g => `<tr class="clk" data-f="country:${esc(g.k)}" tabindex="0" title="Show these rows"${g.score === worst && g.n >= 5 ? ' style="background:var(--bad-bg)"' : ''}><td>${esc(g.k)}${COUNTRY[g.k] ? ' · ' + esc(COUNTRY[g.k].name) : ''}</td><td class="n">${g.n}</td><td><div class="cell-bar"><span style="width:${g.score * 0.8}px;background:${dqColor(g.score)}"></span><b class="mono">${g.score}</b></div></td><td class="n">${pctN(g.fmt, g.n)}%</td><td class="n">${pctN(g.acc, g.n)}%</td><td class="n">${g.fix}</td><td class="n">${g.rev}</td><td class="n">${g.miss}</td></tr>`).join('') + '</tbody>';
+    renderViz();
+  }
+  function exportReport() {
+    try {
+      const d = reportData(), N = d.N;
+      const sum = [['Metric', 'Value'], ['File', fileName], ['Rows', N], ['Data Quality Score (0-100)', d.score], ['Postal accuracy %', pctN(d.accurate, N)], ['Format valid %', pctN(d.fmtValid, N)], ['Completeness %', d.compPct], ['Rows needing action', d.action], ['Duplicate-address rows', d.R.filter(r => r.dup).length], ['Score formula', '50% postal accuracy + 30% format validity + 20% completeness']];
+      const comp = [['Field', 'Filled', 'Blank', 'Filled %'], ...d.complete.map(x => [x.label, x.n, N - x.n, pctN(x.n, N)])];
+      const iss = [['Issue', 'Rows', '% of rows'], ...Object.entries(d.issues).sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, n, pctN(n, N)])];
+      const orig = [['Original postal code', 'Rows', '%'], ...d.orig.map(x => [x.label, x.n, pctN(x.n, N)])];
+      const cty = [['Country', 'Country name', 'Rows', 'DQ score', 'Format valid %', 'Confirmed as-is %', 'Corrected / found', 'Review', 'Missing code'], ...d.countries.map(g => [g.k, COUNTRY[g.k] ? COUNTRY[g.k].name : '', g.n, g.score, pctN(g.fmt, g.n), pctN(g.acc, g.n), g.fix, g.rev, g.miss])];
+      const sc = (r, c, v) => (c === 3 && typeof v === 'number') ? (v >= 85 ? 2 : v >= 65 ? 3 : 4) : 0;
+      download(XL.write([{ name: 'Summary', rows: sum, widths: [32, 60] }, { name: 'Completeness', rows: comp, widths: [20, 10, 10, 10] }, { name: 'Issues', rows: iss, widths: [42, 10, 10] }, { name: 'Original code quality', rows: orig, widths: [40, 10, 8] }, { name: 'By country', rows: cty, widths: [10, 26, 8, 10, 14, 16, 16, 8, 12], styleFn: sc }]), baseName() + '_data_quality_report.xlsx');
+    } catch (e) { alertMsg('err', 'Report download failed: ' + esc(e.message)); }
+  }
+
+  /* ---------- reset ---------- */
+  function hideRunOutputs() {
+    chartFilter = null; results = []; errLog = []; net = null; health = null; document.title = 'Global Postal Code Validator & Finder';
+    ['#progBox', '#dlBox', '#resCard'].forEach(s => $(s).classList.add('hidden')); $('#repCnt').classList.add('hidden'); if ($('#repBody')) { $('#repBody').classList.add('hidden'); $('#repEmpty').classList.remove('hidden'); }
+    $('#log').innerHTML = ''; $('#bar').style.width = '0%'; $('#progPct').textContent = '0%'; $('#etaHint').textContent = '';
+    ['#sTotal', '#sOk', '#sFix', '#sRev', '#sNf', '#sErr'].forEach(s => { $(s).textContent = '0'; });
+    $('#resTable').innerHTML = ''; $('#viz').innerHTML = ''; $('#kpis').innerHTML = ''; $('#filter').value = 'all';
+  }
+  function resetAll() {
+    if (running) { alertMsg('warn', 'A check is still running. Press <b>Stop</b> first, then Reset.', 'rr'); return; }
+    if (results.length && !confirm('Clear the current file and results? Download the Excel first if you need it.')) return;
+    hideRunOutputs(); clearAlerts();
+    headers = []; rows = []; workbook = null; fileName = '';
+    $('#fileInput').value = ''; $('#fileMeta').innerHTML = ''; $('#sheetSel').innerHTML = ''; $('#sheetRow').classList.add('hidden');
+    $$('[data-map]').forEach(s => { s.innerHTML = ''; }); $('#mapMsg').innerHTML = ''; $('#prevTable').innerHTML = '';
+    $('#mapSec').classList.add('hidden'); $('#prevSec').classList.add('hidden');
+    $$('[data-src]').forEach(c => { c.checked = true; }); Object.keys(SOURCES).forEach(k => setSt(k, '', 'not tested'));
+    $('#svPaste').value = ''; SV.forEach(k => { $('#sv_' + k).value = ''; }); $('#svOut').classList.add('hidden'); syncSv();
+    checkReady(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    alertMsg('ok', 'Reset done – you can load another file.', 'resetok');
+  }
+
+  /* ---------- events ---------- */
+  $('#fileInput').addEventListener('change', e => { const f = e.target.files[0]; if (f) loadFile(f).finally(() => { e.target.value = ''; }); });
+  const drop = $('#drop');
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('drag'); }));
+  drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) loadFile(f); });
+  $('#sheetSel').addEventListener('change', async e => { try { setTable(await workbook.readSheet(+e.target.value)); } catch (er) { alertMsg('err', 'Could not read this sheet: ' + esc(er.message)); } });
+  $$('[data-map]').forEach(s => s.addEventListener('change', () => { renderPreview(); checkReady(); }));
+  $('#autoMapBtn').addEventListener('click', populateMapping);
+  $('#runMode').addEventListener('change', syncMode);
+  $('#testBtn').addEventListener('click', async () => { const b = $('#testBtn'); b.disabled = true; try { await testConnections(); } finally { b.disabled = !isOnline(); } });
+  $('#runBtn').addEventListener('click', runAll);
+  $$('.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  $('#repXlsx').addEventListener('click', exportReport);
+  $('#repPrint').addEventListener('click', () => { showTab('report'); window.print(); });
+  $('#resetBtn').addEventListener('click', resetAll);
+  $('#resetBtn2').addEventListener('click', resetAll);
+  $('#stopBtn').addEventListener('click', () => { stopReq = true; if (worker) worker.postMessage({ type: 'stop' }); if (net) net.stop(); log('<span class="wr">Stopping… finishing rows already in progress.</span>'); });
+  $('#dlXlsx').addEventListener('click', exportXlsx);
+  $('#dlCsv').addEventListener('click', exportCsv);
+  $('#sampleBtn').addEventListener('click', sampleFile);
+  $('#filter').addEventListener('change', () => { chartFilter = null; renderResults(); });
+  $('#fltClear').addEventListener('click', () => { chartFilter = null; renderResults(); });
+  const onChart = e => { const el = e.target.closest('[data-f]'); if (!el || !$('#tabReport').contains(el)) return; if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); applyChartFilter(el.dataset.f); };
+  document.addEventListener('click', onChart); document.addEventListener('keydown', onChart);
+  const setTheme = t => { document.documentElement.dataset.theme = t; $('#themeBtn').textContent = t === 'dark' ? '☀' : '☾'; };
+  setTheme('dark');
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+    const g = b.dataset.go;
+    if (g === 'report') { showTab('report'); $('.tabs').scrollIntoView({ behavior: 'smooth' }); }
+    else if (g === 'how') { showTab('check'); $('#howCard').scrollIntoView({ behavior: 'smooth' }); }
+    else { showTab('check'); $('.tabs').scrollIntoView({ behavior: 'smooth' }); if (g === 'upload') setTimeout(() => $('#drop').animate([{ borderColor: 'var(--accent)' }, { borderColor: 'var(--border2)' }], { duration: 1200 }), 400); }
+  }));
+  $('#themeBtn').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+  $('#modeSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const single = b.dataset.mode === 'single';
+    $$('#modeSeg button').forEach(x => x.classList.toggle('on', x === b));
+    $('#bulkPane').classList.toggle('hidden', single); $('#singlePane').classList.toggle('hidden', !single); $('#runCard').classList.toggle('hidden', single);
+  });
+  $('#svPaste').addEventListener('input', parsePaste);
+  SV.forEach(k => $('#sv_' + k).addEventListener('input', syncSv));
+  $('#svRun').addEventListener('click', runSingle);
+  $('#svClear').addEventListener('click', () => { $('#svPaste').value = ''; SV.forEach(k => { $('#sv_' + k).value = ''; }); $('#svOut').classList.add('hidden'); syncSv(); });
+  $('#svExample').addEventListener('click', () => { $('#svPaste').value = 'V002\tBeispiel GmbH\tPariser Platz 1\tBerlin\t\tD-10117\tGermany'; parsePaste(); });
+
+  /* ---------- hero live status panel ---------- */
+  (function heroLive() {
+    const q = id => document.getElementById(id);
+    const paint = () => {
+      const has = rows.length > 0, prog = !$('#progBox').classList.contains('hidden'), done = !$('#dlBox').classList.contains('hidden');
+      const stopped = done && /Stopped/.test($('#doneMsg').textContent), st = q('hvState');
+      st.className = 'hv-state' + (running ? ' run' : done ? (stopped ? ' stop' : ' done') : '');
+      st.textContent = running ? 'Running' : done ? (stopped ? 'Stopped' : 'Complete') : has ? 'Ready' : 'Idle';
+      q('hvFile').innerHTML = has ? `<b>${esc(fileName)}</b> · ${rows.length.toLocaleString()} rows` : 'No file loaded – upload an Excel or CSV to start';
+      const pct = prog ? parseInt($('#progPct').textContent) || 0 : 0;
+      q('hvPct').textContent = pct; q('hvBar').style.width = pct + '%';
+      const m = /(\d+) \/ (\d+) checked(?: · ([\d.]+) rows\/sec)?/.exec($('#progLbl').textContent);
+      q('hvRows').textContent = prog && m ? `${m[1]} / ${m[2]} rows` : `0 / ${rows.length} rows`;
+      q('hvSpeed').textContent = prog && m && m[3] ? `${m[3]} rows/sec` : '– rows/sec';
+      q('hvEta').textContent = running ? ($('#etaHint').textContent || 'ETA –') : done ? 'Finished' : 'ETA –';
+      [['hvOk', '#sOk'], ['hvFix', '#sFix'], ['hvRev', '#sRev'], ['hvNf', '#sNf']].forEach(([a, b]) => { q(a).textContent = prog ? $(b).textContent : 0; });
+      q('hvSrc').innerHTML = Object.keys(SOURCES).map(k => { const el = $('#st-' + k), on = $(`[data-src="${k}"]`).checked, cls = el ? el.className.replace(/\bst\b/, '').trim() : ''; return `<span class="${cls}" title="${esc(el ? el.textContent : '')}">${esc(SOURCES[k].short)}${on ? '' : ' · off'}</span>`; }).join('');
+      const mb = q('hvMain');
+      mb.textContent = running ? '■ Stop' : done ? '↺ New file' : has ? '▶ Check all rows' : 'Upload a file';
+      mb.disabled = !running && !done && has && $('#runBtn').disabled;
+      q('hvDl').classList.toggle('hidden', !done);
+    };
+    q('hvMain').addEventListener('click', () => {
+      if (running) $('#stopBtn').click();
+      else if (!$('#dlBox').classList.contains('hidden')) $('#resetBtn').click();
+      else if (rows.length) $('#runBtn').click();
+      else { showTab('check'); $('#drop').scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => $('#drop').animate([{ borderColor: 'var(--accent)' }, { borderColor: 'var(--border2)' }], { duration: 1200 }), 400); }
+    });
+    q('hvDl').addEventListener('click', () => $('#dlXlsx').click());
+    setInterval(paint, 400); paint();
+  })();
+  syncMode();
+})();
+
+</script>
+</body>
+</html>
