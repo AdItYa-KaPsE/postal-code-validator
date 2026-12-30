@@ -2,9 +2,9 @@
 
 A browser-based tool that validates and finds postal codes for vendor master data across ~150 countries. Upload an Excel/CSV vendor file and get one final postal code per vendor, with a status, confidence score and plain-English comment, plus a data quality report.
 
-**Live demo:** https://<your-username>.github.io/postal-code-validator/
+**Live demo:** https://aditya-kapse.github.io/postal-code-validator/
 
-![Run complete](screenshots/PostalValidator_2_run_complete.png)
+
 
 ## Features
 - **Format check first (offline):** country-specific postal code rules, spacing/case fixes, leading zeros, placeholders, countries without postal codes.
