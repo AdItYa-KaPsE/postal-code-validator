@@ -4,7 +4,7 @@ A browser-based tool that validates and finds postal codes for vendor master dat
 
 **Live demo:** https://aditya-kapse.github.io/postal-code-validator/
 
-
+📄 **User Guide / SOP:** [Postal_Code_Validator_SOP.pdf](Postal_Code_Validator_SOP.pdf) – step-by-step procedure with marked-up screenshots, status meanings, troubleshooting and a worked example.
 
 ## Features
 - **Format check first (offline):** country-specific postal code rules, spacing/case fixes, leading zeros, placeholders, countries without postal codes.
@@ -16,10 +16,6 @@ A browser-based tool that validates and finds postal codes for vendor master dat
 - **Data Quality Report:** quality score, field completeness, issue breakdown, confidence distribution and country-level table – with clickable charts, Excel export and print/PDF.
 - **Single HTML file:** no installation or server; vendor data is processed in the browser.
 
-![Run complete](PostalValidator_2_run_complete.png)
-![Results](PostalValidator_3_results.png)
-![Data quality report](PostalValidator_4_report.png)
-
 ## Tech
 HTML, CSS, vanilla JavaScript, Web Workers, built-in Excel (.xlsx) reader/writer with no external libraries, public geocoding APIs.
 
@@ -28,4 +24,4 @@ HTML, CSS, vanilla JavaScript, Web Workers, built-in Excel (.xlsx) reader/writer
 2. Check the auto-detected column mapping (Postal Code and Country are required).
 3. Click **Check all rows** and download the Excel result or view the Data Quality Report.
 
-*Screenshots use fictional sample vendor data.*
+See the [User Guide / SOP](Postal_Code_Validator_SOP.pdf) for full details.
